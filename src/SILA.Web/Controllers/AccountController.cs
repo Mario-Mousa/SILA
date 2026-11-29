@@ -1,3 +1,11 @@
+<<<<<<< HEAD
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using SILA.Web.Data;
+using SILA.Web.Models.Account;
+using SILA.Web.Models.Entities;
+=======
 // ═══════════ HANDOFF ═══════════════════════════════════
 // Task:        T2.1 | Owner: P1 | Status: DONE
 // What exists: Full AccountController handling registration, atomic user+organization creation, SMTP email confirmation, login with email-check, logout, and role redirection
@@ -18,6 +26,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.Account;
 using SILA.Web.Services.Interfaces;
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
 
 namespace SILA.Web.Controllers;
 
@@ -25,6 +34,53 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+<<<<<<< HEAD
+    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly ApplicationDbContext _context;
+
+    public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context)
+    {
+        _userManager = userManager;
+        _signInManager = signInManager;
+        _roleManager = roleManager;
+        _context = context;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View();
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(string email, string password, bool rememberMe = false, string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        {
+            ModelState.AddModelError(string.Empty, "Enter your email and password.");
+            return View();
+        }
+
+        var result = await _signInManager.PasswordSignInAsync(email.Trim(), password, rememberMe, lockoutOnFailure: true);
+        if (result.Succeeded)
+            return !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+                ? LocalRedirect(returnUrl)
+                : RedirectToAction("Index", "Home");
+
+        ModelState.AddModelError(string.Empty, "The email or password is incorrect.");
+        return View();
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register() => View(new RegisterViewModel());
+
+=======
     private readonly ApplicationDbContext _context;
     private readonly IEmailSender _emailSender;
     private readonly ILogger<AccountController> _logger;
@@ -65,12 +121,76 @@ public class AccountController : Controller
         return View(model);
     }
 
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid)
+<<<<<<< HEAD
+            return View(model);
+
+        var role = model.OrganizationType.ToString();
+        if (!await _roleManager.RoleExistsAsync(role))
+        {
+            var roleCreated = await _roleManager.CreateAsync(new IdentityRole(role));
+            if (!roleCreated.Succeeded)
+            {
+                AddIdentityErrors(roleCreated);
+                return View(model);
+            }
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = model.Email.Trim(),
+            Email = model.Email.Trim(),
+            FullName = model.FullName.Trim(),
+            PhoneNumber = model.ContactPhone.Trim()
+        };
+        var created = await _userManager.CreateAsync(user, model.Password);
+        if (!created.Succeeded)
+        {
+            AddIdentityErrors(created);
+            return View(model);
+        }
+
+        var addedToRole = await _userManager.AddToRoleAsync(user, role);
+        if (!addedToRole.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            AddIdentityErrors(addedToRole);
+            return View(model);
+        }
+
+        _context.Organizations.Add(new Organization
+        {
+            OwnerUserId = user.Id,
+            Type = model.OrganizationType,
+            Name = model.OrganizationName.Trim(),
+            City = model.City.Trim(),
+            ContactPhone = model.ContactPhone.Trim()
+        });
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            await _userManager.RemoveFromRoleAsync(user, role);
+            await _userManager.DeleteAsync(user);
+            ModelState.AddModelError(string.Empty, "We could not create your business profile. Please try again.");
+            return View(model);
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpPost]
+=======
         {
             return View(model);
         }
@@ -381,16 +501,30 @@ public class AccountController : Controller
 
     [HttpPost]
     [Authorize]
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
+<<<<<<< HEAD
+=======
         _logger.LogInformation("User signed out");
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
         return RedirectToAction("Index", "Home");
     }
 
     [HttpGet]
     [AllowAnonymous]
+<<<<<<< HEAD
+    public IActionResult AccessDenied() => View();
+
+    private void AddIdentityErrors(IdentityResult result)
+    {
+        foreach (var error in result.Errors)
+            ModelState.AddModelError(string.Empty, error.Description);
+    }
+}
+=======
     public IActionResult AccessDenied()
     {
         return View();
@@ -423,3 +557,4 @@ public class AccountController : Controller
     }
 }
 
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385

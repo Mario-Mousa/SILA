@@ -1,3 +1,28 @@
+<<<<<<< HEAD
+@model SILA.Web.Models.Account.RegisterViewModel
+@using SILA.Web.Models.Enums
+@{
+    ViewData["Title"] = "Create account";
+}
+<section class="card auth-card">
+    <p class="eyebrow">Join the network</p>
+    <h1 class="h2">Create your SILA account</h1>
+    <p class="text-muted">Set up your account and business profile to get started.</p>
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <form asp-action="Register" method="post">
+        <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" /><span asp-validation-for="FullName" class="field-validation-error"></span></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+        <div class="mb-3"><label asp-for="OrganizationType" class="form-label"></label><select asp-for="OrganizationType" asp-items="Html.GetEnumSelectList<OrganizationType>()" class="form-select"><option value="">Choose your business type</option></select><span asp-validation-for="OrganizationType" class="field-validation-error"></span></div>
+        <div class="mb-3"><label asp-for="OrganizationName" class="form-label"></label><input asp-for="OrganizationName" class="form-control" /><span asp-validation-for="OrganizationName" class="field-validation-error"></span></div>
+        <div class="row g-3 mb-3"><div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" autocomplete="address-level2" /><span asp-validation-for="City" class="field-validation-error"></span></div><div class="col-md-6"><label asp-for="ContactPhone" class="form-label"></label><input asp-for="ContactPhone" class="form-control" autocomplete="tel" /><span asp-validation-for="ContactPhone" class="field-validation-error"></span></div></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><div class="form-text">Use at least 6 characters, including a number.</div><span asp-validation-for="Password" class="field-validation-error"></span></div>
+        <div class="mb-4"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="field-validation-error"></span></div>
+        <button class="btn btn-primary w-100" type="submit">Create account</button>
+    </form>
+    <p class="mt-4 mb-0 text-center">Already have an account? <a asp-action="Login">Sign in</a></p>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+=======
 @* ═══════════ HANDOFF ═══════════════════════════════════
    Task:        T2.3 | Owner: P3 | Status: DONE
    What exists: Responsive role-aware Sign-up page with dynamic role-specific onboarding inputs (Brand, Factory, Supplier)
@@ -228,3 +253,4 @@
         });
     </script>
 }
+>>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385

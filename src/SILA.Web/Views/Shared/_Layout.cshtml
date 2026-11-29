@@ -41,6 +41,10 @@
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Index">Materials</a></li>
                             }
+                            @if (isBrand)
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Create">New production request</a></li>
+                            }
                             @if (isSupplier)
                             {
                                 <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Manage">My listings</a></li>
