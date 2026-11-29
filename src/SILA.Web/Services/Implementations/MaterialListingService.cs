@@ -1,16 +1,18 @@
 // ═══════════ HANDOFF ═══════════════════════════════════
 // Task:        T1.2 | Owner: P1 | Status: DONE
 // What exists: Empty service shell for MaterialListing CRUD and catalog search
-// What is left: // TODO(T3.1): Implement MaterialListingService with CRUD, deactivation, search/filter, and concurrency
+// What is left: Add row-version-aware conflict handling if the edit workflow requires it
 // Depends on:  T1.1 (MaterialListing entity, ApplicationDbContext)
 // Used by:     T3.1, T3.2, MaterialsController
-// How to test: Build project; stub throws NotImplementedException until implemented in T3.1
+// How to test: Build project and exercise catalog and supplier listing workflows
 // Notes:       P3 owns implementation in T3.1
 // ═══════════════════════════════════════════════════════
 
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
+using SILA.Web.Models.Enums;
 using SILA.Web.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace SILA.Web.Services.Implementations;
 
@@ -23,50 +25,94 @@ public class MaterialListingService : IMaterialListingService
         _context = context;
     }
 
-    public Task<MaterialListing?> GetByIdAsync(int id)
+    public Task<MaterialListing?> GetByIdAsync(int id) =>
+        _context.MaterialListings.AsNoTracking().Include(item => item.SupplierOrganization)
+            .SingleOrDefaultAsync(item => item.Id == id);
+
+    public async Task<MaterialListing> CreateListingAsync(MaterialListing listing)
     {
-        // TODO(T3.1): Retrieve listing by Id
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.GetByIdAsync");
+        var supplier = await _context.Organizations.SingleOrDefaultAsync(organization =>
+            organization.Id == listing.SupplierOrganizationId
+            && organization.Type == OrganizationType.Supplier
+            && organization.VerificationStatus == VerificationStatus.Verified);
+        if (supplier is null)
+            throw new InvalidOperationException("Only verified supplier businesses can publish material listings.");
+        if (listing.UnitPrice <= 0 || listing.AvailableQuantity < 0)
+            throw new ArgumentOutOfRangeException(nameof(listing), "Price must be positive and stock cannot be negative.");
+
+        listing.SupplierOrganization = supplier;
+        listing.Name = listing.Name.Trim();
+        listing.Category = listing.Category.Trim();
+        listing.Unit = listing.Unit.Trim();
+        listing.Description = string.IsNullOrWhiteSpace(listing.Description) ? null : listing.Description.Trim();
+        _context.MaterialListings.Add(listing);
+        await _context.SaveChangesAsync();
+        return listing;
     }
 
-    public Task<MaterialListing> CreateListingAsync(MaterialListing listing)
+    public async Task<bool> UpdateListingAsync(MaterialListing listing)
     {
-        // TODO(T3.1): Validate fields (unit price > 0, qty >= 0) and persist
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.CreateListingAsync");
+        var existing = await _context.MaterialListings.SingleOrDefaultAsync(item =>
+            item.Id == listing.Id && item.SupplierOrganizationId == listing.SupplierOrganizationId);
+        if (existing is null)
+            return false;
+
+        existing.Name = listing.Name.Trim();
+        existing.Category = listing.Category.Trim();
+        existing.Description = string.IsNullOrWhiteSpace(listing.Description) ? null : listing.Description.Trim();
+        existing.Unit = listing.Unit.Trim();
+        existing.UnitPrice = listing.UnitPrice;
+        existing.AvailableQuantity = listing.AvailableQuantity;
+        existing.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
     }
 
-    public Task<bool> UpdateListingAsync(MaterialListing listing)
+    public async Task<bool> DeactivateListingAsync(int id, int supplierOrgId)
     {
-        // TODO(T3.1): Update listing details with RowVersion concurrency check
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.UpdateListingAsync");
+        var listing = await _context.MaterialListings.SingleOrDefaultAsync(item =>
+            item.Id == id && item.SupplierOrganizationId == supplierOrgId);
+        if (listing is null)
+            return false;
+
+        listing.IsActive = false;
+        listing.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
     }
 
-    public Task<bool> DeactivateListingAsync(int id, int supplierOrgId)
-    {
-        // TODO(T3.1): Soft-deactivate listing (IsActive = false) preventing future orders (BR-05)
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.DeactivateListingAsync");
-    }
+    public async Task<IEnumerable<MaterialListing>> GetSupplierListingsAsync(int supplierOrgId) =>
+        await _context.MaterialListings.AsNoTracking().Where(item => item.SupplierOrganizationId == supplierOrgId)
+            .OrderByDescending(item => item.CreatedAt).ToListAsync();
 
-    public Task<IEnumerable<MaterialListing>> GetSupplierListingsAsync(int supplierOrgId)
-    {
-        // TODO(T3.1): Return all listings for a supplier
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.GetSupplierListingsAsync");
-    }
-
-    public Task<(IEnumerable<MaterialListing> Items, int TotalCount)> BrowseActiveListingsAsync(
+    public async Task<(IEnumerable<MaterialListing> Items, int TotalCount)> BrowseActiveListingsAsync(
         string? search = null,
         string? category = null,
         int page = 1,
         int pageSize = 12)
     {
-        // TODO(T3.1): Query active listings with search filter and pagination
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.BrowseActiveListingsAsync");
+        page = Math.Clamp(page, 1, int.MaxValue / Math.Max(1, pageSize));
+        pageSize = Math.Clamp(pageSize, 1, 100);
+        var query = _context.MaterialListings.AsNoTracking()
+            .Include(item => item.SupplierOrganization)
+            .Where(item => item.IsActive && item.SupplierOrganization.VerificationStatus == VerificationStatus.Verified);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var keyword = search.Trim();
+            query = query.Where(item => item.Name.Contains(keyword)
+                || (item.Description != null && item.Description.Contains(keyword)));
+        }
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(item => item.Category == category.Trim());
+
+        var total = await query.CountAsync();
+        var items = await query.OrderBy(item => item.Name).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return (items, total);
     }
 
-    public Task<IEnumerable<string>> GetCategoriesAsync()
-    {
-        // TODO(T3.1): Return distinct categories from active listings
-        throw new NotImplementedException("TODO(T3.1): Implement MaterialListingService.GetCategoriesAsync");
-    }
+    public async Task<IEnumerable<string>> GetCategoriesAsync() =>
+        await _context.MaterialListings.AsNoTracking()
+            .Where(item => item.IsActive && item.SupplierOrganization.VerificationStatus == VerificationStatus.Verified)
+            .Select(item => item.Category).Distinct().OrderBy(category => category).ToListAsync();
 }
 

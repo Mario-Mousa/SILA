@@ -1,0 +1,63 @@
+@model IReadOnlyList<SILA.Web.Controllers.MaterialListingCard>
+@{
+    ViewData["Title"] = "Browse materials";
+    var categories = ViewData["Categories"] as IReadOnlyList<string> ?? [];
+    var page = (int)(ViewData["Page"] ?? 1);
+    var pageCount = (int)(ViewData["PageCount"] ?? 1);
+    var totalCount = (int)(ViewData["TotalCount"] ?? 0);
+    var search = ViewData["Search"] as string;
+    var category = ViewData["Category"] as string;
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">SILA marketplace</p><h1>Browse materials</h1><p class="text-muted mb-0">Find supplies from verified local businesses.</p></div>
+    <span class="text-muted">@totalCount @(totalCount == 1 ? "listing" : "listings")</span>
+</div>
+
+<form method="get" asp-action="Index" class="catalog-filters" role="search">
+    <label class="visually-hidden" for="material-search">Search materials</label>
+    <input class="form-control" id="material-search" name="search" value="@search" placeholder="Search by material name or description" />
+    <label class="visually-hidden" for="material-category">Filter by category</label>
+    <select class="form-select" id="material-category" name="category">
+        <option value="">All categories</option>
+        @foreach (var item in categories)
+        {
+            <option value="@item" selected="@(item == category)">@item</option>
+        }
+    </select>
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+@if (Model.Count == 0)
+{
+    <section class="panel p-4 text-center" aria-live="polite">
+        <h2 class="h5">No materials found</h2>
+        <p class="text-muted mb-0">Try another search, or check back when suppliers add listings.</p>
+    </section>
+}
+else
+{
+    <div class="listing-grid">
+        @foreach (var listing in Model)
+        {
+            <article class="card listing-card">
+                <span class="listing-category">@listing.Category</span>
+                <h2>@listing.Name</h2>
+                <p class="text-muted">@(string.IsNullOrWhiteSpace(listing.Description) ? "Material supplied by a verified SILA business." : listing.Description)</p>
+                <p class="mb-1"><span class="listing-price">@listing.UnitPrice.ToString("N2") EGP</span> / @listing.Unit</p>
+                <p class="small text-muted mb-0">@listing.AvailableQuantity @listing.Unit available · @listing.SupplierName</p>
+            </article>
+        }
+    </div>
+    @if (pageCount > 1)
+    {
+        <nav class="mt-4" aria-label="Material pages">
+            <ul class="pagination justify-content-center">
+                @for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-search="@search" asp-route-category="@category" asp-route-page="@pageNumber" aria-current="@(pageNumber == page ? "page" : null)">@pageNumber</a></li>
+                }
+            </ul>
+        </nav>
+    }
+}

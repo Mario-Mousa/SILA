@@ -16,7 +16,39 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Services.Implementations;
 using SILA.Web.Services.Interfaces;
 
-var builder = WebApplication.CreateBuilder(args);
+// Set WebRootPath as part of builder creation; WebApplicationBuilder does not
+// allow changing host configuration after CreateBuilder has returned.
+var webRoot = FindWebRoot(Directory.GetCurrentDirectory(), AppContext.BaseDirectory);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = webRoot
+});
+
+static string? FindWebRoot(params string[] startPaths)
+{
+    foreach (var startPath in startPaths)
+    {
+        var directory = new DirectoryInfo(startPath);
+        while (directory is not null)
+        {
+            var candidates = new[]
+            {
+                Path.Combine(directory.FullName, "wwwroot"),
+                Path.Combine(directory.FullName, "SILA.Web", "wwwroot"),
+                Path.Combine(directory.FullName, "src", "SILA.Web", "wwwroot")
+            };
+
+            var match = candidates.FirstOrDefault(path => File.Exists(Path.Combine(path, "css", "site.css")));
+            if (match is not null)
+                return match;
+
+            directory = directory.Parent;
+        }
+    }
+
+    return null;
+}
 
 // 1. Add MVC Controllers and Views
 builder.Services.AddControllersWithViews();
@@ -71,10 +103,35 @@ builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 var app = builder.Build();
 
+// Apply migrations automatically for local development databases, even when the
+// IDE starts the app as Production. Never auto-migrate a remote production DB.
+var usesLocalDb = connectionString.Contains("(localdb)", StringComparison.OrdinalIgnoreCase);
+if (app.Environment.IsDevelopment() || usesLocalDb)
+{
+    await using (var scope = app.Services.CreateAsyncScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseMigrations");
+        try
+        {
+            await context.Database.MigrateAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not apply database migrations to the local database. Database-backed pages may be unavailable.");
+        }
+    }
+}
+
 // 6. Automatic Role and Admin Seeding in Development
 if (app.Environment.IsDevelopment())
 {
     await DbSeeder.SeedAsync(app.Services);
+}
+
+if (app.Environment.IsDevelopment() || usesLocalDb)
+{
+    await DemoCatalogSeeder.SeedAsync(app.Services);
 }
 
 // 7. Configure the HTTP request pipeline
@@ -84,7 +141,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+var httpsPortConfigured = app.Configuration["ASPNETCORE_HTTPS_PORT"]
+    ?? app.Configuration["HTTPS_PORT"];
+if (!usesLocalDb || !string.IsNullOrWhiteSpace(httpsPortConfigured))
+{
+    app.UseHttpsRedirection();
+}
+// Serve files directly from wwwroot in both development and published deployments.
+app.UseStaticFiles();
 app.UseRouting();
 
 // Authentication must precede Authorization

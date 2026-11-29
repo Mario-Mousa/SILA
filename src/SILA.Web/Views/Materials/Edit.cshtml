@@ -1,0 +1,16 @@
+@model SILA.Web.Models.Materials.MaterialListingInputModel
+@{
+    ViewData["Title"] = "Edit material";
+}
+
+<section class="card auth-card listing-editor">
+    <p class="eyebrow">Supplier workspace</p>
+    <h1 class="h2">Edit material</h1>
+    <p class="text-muted">Update the listing details and available stock.</p>
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <partial name="_ListingFields" model="Model" />
+        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-outline-primary" asp-action="Manage">Cancel</a></div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

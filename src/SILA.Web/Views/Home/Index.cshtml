@@ -1,8 +1,26 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-panel" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <p class="eyebrow">A connected fashion supply chain</p>
+        <h1 id="hero-title">Build better fashion, <span>together.</span></h1>
+        <p class="hero-description">SILA brings Egyptian fashion brands, manufacturers, and material suppliers together to make sourcing and production simpler.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" asp-controller="Materials" asp-action="Index">Explore materials</a>
+            <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Register">Join SILA</a>
+        </div>
+    </div>
+    <div class="hero-aside" aria-label="SILA connects three types of fashion businesses">
+        <div class="workflow-step"><span>01</span><div><strong>Source materials</strong><small>Find supplies from local businesses</small></div></div>
+        <div class="workflow-step"><span>02</span><div><strong>Work with factories</strong><small>Send a brief and agree on production</small></div></div>
+        <div class="workflow-step"><span>03</span><div><strong>Move work forward</strong><small>Keep orders and updates together</small></div></div>
+    </div>
+</section>
+
+<section class="home-support" aria-label="Who SILA is for">
+    <div><span class="support-icon" aria-hidden="true">B</span><div><h2>Brands</h2><p>Source raw materials and connect with manufacturers.</p></div></div>
+    <div><span class="support-icon" aria-hidden="true">F</span><div><h2>Factories</h2><p>Receive production briefs and respond with offers.</p></div></div>
+    <div><span class="support-icon" aria-hidden="true">S</span><div><h2>Suppliers</h2><p>Showcase materials for Egypt’s fashion businesses.</p></div></div>
+</section>

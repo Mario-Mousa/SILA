@@ -1,0 +1,94 @@
+@model SILA.Web.Models.Entities.ManufacturingRequest
+@using SILA.Web.Models.Enums
+@{
+    ViewData["Title"] = "Request details";
+    var isBrand = User.IsInRole("Brand") && Model.BrandOrganization.OwnerUserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var isFactory = User.IsInRole("Factory") && Model.FactoryOrganization.OwnerUserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var canFactoryRespond = isFactory && Model.Status == ManufacturingRequestStatus.PendingApproval;
+    var canBrandRespond = isBrand && Model.Status == ManufacturingRequestStatus.CounterOffered;
+}
+
+<a class="back-link" asp-action="Index">← All requests</a>
+<div class="page-heading request-detail-heading">
+    <div><p class="eyebrow">@Model.ProductType · Request #@Model.Id</p><h1>@Model.FactoryOrganization.Name</h1><p class="text-muted mb-0">Sent by @Model.BrandOrganization.Name · @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</p></div>
+    <span class="status-pill status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+</div>
+
+@if (TempData["Notice"] is string notice)
+{
+    <div class="alert alert-success" role="status">@notice</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+
+<div class="request-detail-grid">
+    <section class="panel request-brief">
+        <h2 class="h5">Production brief</h2>
+        <dl class="request-facts">
+            <dt>Quantity</dt><dd>@Model.Quantity.ToString("N0") pieces</dd>
+            <dt>Current unit price</dt><dd>@Model.CurrentOfferPrice.ToString("N2") EGP</dd>
+            <dt>Current estimated total</dt><dd>@((Model.CurrentOfferPrice * Model.Quantity).ToString("N2")) EGP</dd>
+            <dt>Materials</dt><dd>@Model.MaterialDescription</dd>
+            <dt>Design and production specifications</dt><dd>@Model.DesignSpecification</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <dt>Notes</dt><dd>@Model.Notes</dd>
+            }
+        </dl>
+    </section>
+
+    <section class="panel offer-history">
+        <div class="section-heading"><div><p class="eyebrow">Negotiation</p><h2 class="h5 mb-0">Offer history</h2></div><span class="text-muted">@Model.Offers.Count rounds</span></div>
+        @if (Model.Offers.Count == 0)
+        {
+            <p class="text-muted mb-0">No offers have been recorded yet.</p>
+        }
+        else
+        {
+            <div class="offer-list">
+            @foreach (var offer in Model.Offers.OrderBy(item => item.RoundNumber))
+            {
+                <article class="offer-round">
+                    <div><span class="offer-round-number">Round @offer.RoundNumber</span><strong>@offer.OfferedByOrganization.Name</strong><span class="small text-muted">@offer.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</span></div>
+                    <div class="offer-round-price">@offer.UnitPrice.ToString("N2") <small>EGP / unit</small></div>
+                    @if (!string.IsNullOrWhiteSpace(offer.Note))
+                    {
+                        <p class="mb-0 text-muted">@offer.Note</p>
+                    }
+                </article>
+            }
+            </div>
+        }
+    </section>
+</div>
+
+@if (canFactoryRespond || canBrandRespond)
+{
+    <section class="panel request-actions mt-4">
+        <h2 class="h5">Your response</h2>
+        @if (canFactoryRespond)
+        {
+            <p class="text-muted">Accept the brand’s target price or send a counter-offer. The request stays open for one response at a time.</p>
+            <div class="request-action-grid">
+                <form asp-action="Accept" method="post" class="action-card"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="accept-note">Note (optional)</label><input class="form-control mb-3" id="accept-note" name="note" maxlength="500" /><button class="btn btn-primary" type="submit">Accept request</button></form>
+                <form asp-action="CounterOffer" method="post" class="action-card"><input type="hidden" name="RequestId" value="@Model.Id" /><label class="form-label" for="counter-price">Counter price per unit (EGP)</label><input class="form-control mb-3" id="counter-price" name="Price" type="number" min="0.01" step="0.01" required /><label class="form-label" for="counter-note">Note (optional)</label><textarea class="form-control mb-3" id="counter-note" name="Note" maxlength="500" rows="2"></textarea><button class="btn btn-outline-primary" type="submit">Send counter-offer</button></form>
+                <form asp-action="Reject" method="post" class="action-card"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="reject-note">Reason (optional)</label><input class="form-control mb-3" id="reject-note" name="note" maxlength="500" /><button class="btn btn-outline-secondary" type="submit">Decline request</button></form>
+            </div>
+        }
+        @if (canBrandRespond)
+        {
+            <p class="text-muted">Review the factory’s counter-offer, then accept, decline, or revise your price.</p>
+            <div class="request-action-grid">
+                <form asp-action="Accept" method="post" class="action-card"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="brand-accept-note">Note (optional)</label><input class="form-control mb-3" id="brand-accept-note" name="note" maxlength="500" /><button class="btn btn-primary" type="submit">Accept counter-offer</button></form>
+                <form asp-action="ReviseOffer" method="post" class="action-card"><input type="hidden" name="RequestId" value="@Model.Id" /><label class="form-label" for="revised-price">Revised unit price (EGP)</label><input class="form-control mb-3" id="revised-price" name="Price" type="number" min="0.01" step="0.01" required /><label class="form-label" for="revised-note">Note (optional)</label><textarea class="form-control mb-3" id="revised-note" name="Note" maxlength="500" rows="2"></textarea><button class="btn btn-outline-primary" type="submit">Send revised offer</button></form>
+                <form asp-action="Reject" method="post" class="action-card"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="brand-reject-note">Reason (optional)</label><input class="form-control mb-3" id="brand-reject-note" name="note" maxlength="500" /><button class="btn btn-outline-secondary" type="submit">Decline counter-offer</button></form>
+            </div>
+        }
+    </section>
+}
+else if (isBrand && Model.Status == ManufacturingRequestStatus.PendingApproval)
+{
+    <form asp-action="Cancel" method="post" class="mt-4"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-secondary" type="submit">Cancel request</button></form>
+}

@@ -1,0 +1,53 @@
+@model IReadOnlyList<SILA.Web.Models.Entities.MaterialListing>
+@{
+    ViewData["Title"] = "My material listings";
+    var isVerified = ViewData["IsVerified"] as bool? == true;
+}
+
+<div class="page-heading">
+    <div><p class="eyebrow">Supplier workspace</p><h1>My material listings</h1><p class="text-muted mb-0">Keep your materials, prices, and stock up to date.</p></div>
+    <a class="btn btn-primary" asp-action="Create">Add a material</a>
+</div>
+
+@if (TempData["Notice"] is string notice)
+{
+    <div class="alert alert-success" role="status">@notice</div>
+}
+@if (!isVerified)
+{
+    <div class="alert alert-info" role="status">Your business is awaiting verification. You can prepare listings now; buyers will see them after verification.</div>
+}
+
+@if (Model.Count == 0)
+{
+    <section class="panel p-4 text-center"><h2 class="h5">No listings yet</h2><p class="text-muted">Add your first material to get started.</p><a class="btn btn-primary" asp-action="Create">Add a material</a></section>
+}
+else
+{
+    <div class="table-responsive panel listing-table-wrap">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Material</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+            @foreach (var listing in Model)
+            {
+                <tr>
+                    <td><strong>@listing.Name</strong><div class="small text-muted">@listing.Unit</div></td>
+                    <td>@listing.Category</td>
+                    <td>@listing.UnitPrice.ToString("N2") EGP</td>
+                    <td>@listing.AvailableQuantity</td>
+                    <td><span class="badge @(listing.IsActive ? "text-bg-success" : "text-bg-secondary")">@(listing.IsActive ? "Active" : "Inactive")</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@listing.Id">Edit</a>
+                        @if (listing.IsActive)
+                        {
+                            <form asp-action="Deactivate" asp-route-id="@listing.Id" method="post" class="d-inline">
+                                <button class="btn btn-outline-secondary btn-sm" type="submit">Deactivate</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

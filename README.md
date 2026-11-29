@@ -118,6 +118,14 @@ On startup in the `Development` environment, `DbSeeder` automatically ensures al
 
 *(Note: Admin sign-up is disabled by design. The Admin role is seeded and managed internally).*
 
+For local development and LocalDB runs, the sample catalog also creates a verified demo factory so the manufacturing request and counter-offer flow can be tried end to end:
+
+| Role | Email | Password | Purpose |
+|---|---|---|---|
+| **Demo Factory** | `demo-factory@sila.example.invalid` | `Factory@123456` | Accept or counter-offer brand production requests |
+
+This account and its password are for local demo data only. Test the brand side by creating a normal brand account through registration.
+
 ---
 
 ## 6. Service Contracts (Part 5.4)
