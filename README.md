@@ -46,7 +46,7 @@ The Egyptian garment and textile industry represents one of the nation's most hi
 | **Database Engine** | **Microsoft SQL Server** (LocalDB / Express / Azure SQL) | Relational integrity, ACID transactions, isolated test databases |
 | **Security & Auth** | **ASP.NET Core Identity** | PBKDF2 hashed passwords, role-based security (`Admin`, `Brand`, `Factory`, `Supplier`), record-level ownership (**BR-07**) |
 | **Frontend & UI** | **Razor Views**, HTML5, CSS3, JavaScript, **Bootstrap 5.3** | Custom design tokens (Forest `#153D35`, Sand `#F5F1E9`, Clay `#C66B4E`), responsive across 1920×1080, 1366×768, and 768×1024 |
-| **Testing & Quality** | **xUnit**, FluentAssertions, Moq, Testcontainers | 46 comprehensive unit, integration, authorization, and concurrency test cases |
+| **Testing & Quality** | **xUnit**, Entity Framework Core, SQL Server LocalDB | 35 comprehensive domain, controller, authorization, business rule, and concurrency test cases |
 
 ---
 
@@ -167,7 +167,7 @@ In production, configuration is supplied via environment variables:
 - `ASPNETCORE_ENVIRONMENT`: `Production`
 - `Smtp__Host`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`: SMTP transport settings.
 
-For full hosting instructions on IIS and Azure App Service, consult the [Production Deployment Guide](file:///docs/5-final/deployment-guide.md).
+For full hosting instructions on IIS and Azure App Service, consult the [Production Deployment Guide](docs/5-final/deployment-guide.md).
 
 ---
 
@@ -194,7 +194,7 @@ Backups are mandatory before any schema change and prior to presentations:
   ```sql
   BACKUP DATABASE [SilaDb] TO DISK = N'C:\Backups\SILA\SilaDb_PreDemo.bak' WITH INIT, COMPRESSION;
   ```
-- **Disaster Recovery Restore**: Step-by-step restoration procedures for clean machines are detailed in the [Database Backup & Restore Guide](file:///docs/5-final/backup-restore-guide.md).
+- **Disaster Recovery Restore**: Step-by-step restoration procedures for clean machines are detailed in the [Database Backup & Restore Guide](docs/5-final/backup-restore-guide.md).
 
 ---
 
@@ -203,11 +203,24 @@ Backups are mandatory before any schema change and prior to presentations:
 - **Live Staging URL**: `http://localhost:5093` (Local Staging) / `https://sila-b2b.azurewebsites.net` (Cloud Staging)
 - **Pre-Demo Checklist**:
   1. [x] Clean solution build: `dotnet build src/SILA.sln` outputs 0 errors.
-  2. [x] All 46 automated unit and concurrency tests passing.
+  2. [x] All 35 automated domain, controller, authorization, business rule, and concurrency tests passing (`dotnet test src/SILA.sln`).
   3. [x] Local SQL Server / LocalDB running and migrated up to date.
   4. [x] Seed data confirmed: 7 accounts, 50+ listings, active demo requests.
   5. [x] Browser bookmarks configured for Admin, Brand, Factory, and Supplier logins.
   6. [x] Offline fallback ready in case of conference Wi-Fi disconnection.
+
+---
+
+## 9.1 Final Graduation Deliverables Index
+
+| Deliverable | Location in Repository |
+|---|---|
+| **Source Code (Frontend & Backend)** | [`src/SILA.sln`](src/SILA.sln) & [`src/SILA.Web/`](src/SILA.Web) |
+| **Database Scripts, Migrations & ERD** | [`database/`](database/) (`01_SILA_Schema.sql`, `02_SILA_Verification_Queries.sql`), [`src/SILA.Web/Data/Migrations/`](src/SILA.Web/Data/Migrations), [`docs/3-design/erd.md`](docs/3-design/erd.md) |
+| **Project Documentation (PDF)** | [`docs/5-final/SILA_Project_Documentation.pdf`](docs/5-final/SILA_Project_Documentation.pdf) |
+| **API & Endpoints Documentation** | [`docs/5-final/api-documentation.md`](docs/5-final/api-documentation.md) & [`docs/5-final/SILA_API_Documentation.pdf`](docs/5-final/SILA_API_Documentation.pdf) |
+| **Graduation Presentation (PPTX)** | [`docs/5-final/SILA_Presentation.pptx`](docs/5-final/SILA_Presentation.pptx) |
+| **Automated Test Suite & QA Reports** | [`tests/SILA.Tests/`](tests/SILA.Tests) & [`docs/4-testing/`](docs/4-testing) |
 
 ---
 
@@ -250,61 +263,4 @@ SILA/
 | **P4 — QA & Coordination Lead**| Planning docs, Shared services, Sent/Received hub, Dashboards, Defect tracking | T1.4, T2.4, T3.4 |
 
 ---
-<<<<<<< HEAD
-
-## 5. Development Seed & Demo Accounts
-
-On startup in the `Development` environment, `DbSeeder` automatically ensures all 4 system roles and the default administrative account exist:
-
-| Role | Email | Password | Purpose |
-|---|---|---|---|
-| **Admin** | `admin@sila.com` | `Admin@123456` | Review & approve/reject organization verification documents |
-| **Brand** | Seeded in T2.4 / Self-registered | Configured per account | Clothing brand submitting manufacturing requests & ordering materials |
-| **Factory** | Seeded in T2.4 / Self-registered | Configured per account | Garment factory receiving manufacturing requests & counter-offering |
-| **Supplier** | Seeded in T2.4 / Self-registered | Configured per account | Fabric & raw material supplier listing items & fulfilling orders |
-
-*(Note: Admin sign-up is disabled by design. The Admin role is seeded and managed internally).*
-
-For local development and LocalDB runs, the sample catalog also creates a verified demo factory so the manufacturing request and counter-offer flow can be tried end to end:
-
-| Role | Email | Password | Purpose |
-|---|---|---|---|
-| **Demo Factory** | `demo-factory@sila.example.invalid` | `Factory@123456` | Accept or counter-offer brand production requests |
-
-This account and its password are for local demo data only. Test the brand side by creating a normal brand account through registration.
-
----
-
-## 6. Service Contracts (Part 5.4)
-
-Business logic is encapsulated in the Services layer:
-- `IOrganizationService`: Organization profiles and verified directory listings (T2.2)
-- `IVerificationService`: Verification document submissions and Admin approvals (T2.2)
-- `IOwnershipService`: Central record-level authorization checks enforcing BR-07 (T2.4)
-- `INotificationService`: In-app notification creation, unread count, and reading (T2.4)
-- `IStatusHistoryService`: Append-only immutable status audit history (T2.4)
-- `IMaterialListingService`: Supplier raw material catalog CRUD and browsing (T3.1)
-- `IMaterialOrderService`: Order lifecycle and atomic stock reservation (T3.2)
-- `IManufacturingRequestService`: Request lifecycle, offer/counter-offer negotiation (T3.3)
-- `IEmailSender`: Email confirmation service via SMTP (T2.1)
-
----
-
-## 7. Git & Team Contribution Rules
-
-1. **Branch Conventions**:
-   - `main`: Production-ready release branch (tagged at phase ends).
-   - `develop`: Main integration branch.
-   - `feature/T<phase>-<n>-<name>`: Feature branch per task (e.g., `feature/T1-2-solution-skeleton`, `feature/T2-1-auth`).
-2. **Pull Requests**:
-   - Never commit directly to `main` or `develop`.
-   - Open a PR into `develop` referencing the related issue (`Closes #<id>`).
-   - Requires at least one teammate review before merge.
-3. **Database Ownership**:
-   - Only the **Database Owner (P2)** creates or edits EF Core migrations.
-   - Other team members request schema changes by opening a GitHub issue with the `schema-change` label.
-4. **HANDOFF Header**:
-   - Every primary class or completed module must feature the standard `HANDOFF` header with status, dependencies, and testing instructions.
-=======
 *Copyright © 2026 SILA Project Team — Digital Egypt Pioneers Initiative (DEPI).*
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385

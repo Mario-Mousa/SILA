@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
@@ -47,7 +49,7 @@ public class DomainModelTests
     public void Db_context_configures_money_precision_foreign_keys_and_nonnegative_stock_constraint()
     {
         using var db = CreateContext();
-        var model = db.Model;
+        var model = db.GetService<IDesignTimeModel>().Model;
         var listing = model.FindEntityType(typeof(MaterialListing))!;
         var price = listing.FindProperty(nameof(MaterialListing.UnitPrice))!;
         var stockConstraint = listing.GetCheckConstraints().Single();
@@ -63,7 +65,7 @@ public class DomainModelTests
     private static ApplicationDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=SilaModelInspection;Trusted_Connection=True;")
             .Options;
         return new ApplicationDbContext(options);
     }

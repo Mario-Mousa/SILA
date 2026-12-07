@@ -1,21 +1,3 @@
-<<<<<<< HEAD
-@model SILA.Web.Models.Materials.MaterialListingInputModel
-@{
-    ViewData["Title"] = "Edit material";
-}
-
-<section class="card auth-card listing-editor">
-    <p class="eyebrow">Supplier workspace</p>
-    <h1 class="h2">Edit material</h1>
-    <p class="text-muted">Update the listing details and available stock.</p>
-    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
-    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-        <partial name="_ListingFields" model="Model" />
-        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-outline-primary" asp-action="Manage">Cancel</a></div>
-    </form>
-</section>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
-=======
 @* ═══════════ HANDOFF ═══════════════════════════════════
    Task:        T4.3 | Owner: P3 | Status: DONE
    What exists: Edit Material Listing form with client/server validation, optimistic concurrency control, and accessible error styling
@@ -141,4 +123,3 @@
     <partial name="_ValidationScriptsPartial" />
 }
 
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385

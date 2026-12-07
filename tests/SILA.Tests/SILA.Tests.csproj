@@ -18,4 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SILA.Web/SILA.Web.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
 </Project>

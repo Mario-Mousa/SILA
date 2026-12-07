@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SILA.Web.Data;
-using SILA.Web.Models.Entities;
-using SILA.Web.Models.Enums;
-using SILA.Web.Models.Materials;
-=======
 // ═══════════ HANDOFF ═══════════════════════════════════
 // Task:        T3.1 | Owner: P3 | Status: DONE
 // What exists: MaterialsController handling public/buyer catalog browsing, search/filter, listing details, and supplier CRUD/deactivation
@@ -28,67 +18,11 @@ using Microsoft.AspNetCore.Mvc;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.ViewModels.Materials;
 using SILA.Web.Services.Interfaces;
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
 
 namespace SILA.Web.Controllers;
 
 public class MaterialsController : Controller
 {
-<<<<<<< HEAD
-    private const int PageSize = 12;
-    private readonly ApplicationDbContext _context;
-
-    public MaterialsController(ApplicationDbContext context) => _context = context;
-
-    [HttpGet]
-    public async Task<IActionResult> Index(string? search, string? category, int page = 1)
-    {
-        page = Math.Clamp(page, 1, int.MaxValue / PageSize);
-        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
-        category = string.IsNullOrWhiteSpace(category) ? null : category.Trim();
-
-        var query = _context.MaterialListings.AsNoTracking()
-            .Where(listing => listing.IsActive && listing.SupplierOrganization.VerificationStatus == VerificationStatus.Verified);
-        if (search is not null)
-            query = query.Where(listing => listing.Name.Contains(search)
-                || (listing.Description != null && listing.Description.Contains(search)));
-        if (category is not null)
-            query = query.Where(listing => listing.Category == category);
-
-        var totalCount = await query.CountAsync();
-        var listings = await query
-            .OrderBy(listing => listing.Name)
-            .Skip((page - 1) * PageSize)
-            .Take(PageSize)
-            .Select(listing => new MaterialListingCard
-            {
-                Id = listing.Id,
-                Name = listing.Name,
-                Category = listing.Category,
-                Description = listing.Description,
-                Unit = listing.Unit,
-                UnitPrice = listing.UnitPrice,
-                AvailableQuantity = listing.AvailableQuantity,
-                SupplierName = listing.SupplierOrganization.Name
-            })
-            .ToListAsync();
-
-        ViewData["Search"] = search;
-        ViewData["Category"] = category;
-        ViewData["Page"] = page;
-        ViewData["PageCount"] = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
-        ViewData["TotalCount"] = totalCount;
-        ViewData["Categories"] = await _context.MaterialListings.AsNoTracking()
-            .Where(listing => listing.IsActive && listing.SupplierOrganization.VerificationStatus == VerificationStatus.Verified)
-            .Select(listing => listing.Category)
-            .Distinct()
-            .OrderBy(value => value)
-            .ToListAsync();
-
-        return View(listings);
-    }
-
-=======
     private readonly IMaterialListingService _listingService;
     private readonly IOwnershipService _ownershipService;
     private readonly IOrganizationService _organizationService;
@@ -248,25 +182,10 @@ public class MaterialsController : Controller
     /// <summary>
     /// Displays the supplier's management dashboard for their own material listings (active and deactivated).
     /// </summary>
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [Authorize(Roles = "Supplier")]
     [HttpGet]
     public async Task<IActionResult> Manage()
     {
-<<<<<<< HEAD
-        var supplier = await GetCurrentSupplierAsync();
-        if (supplier is null)
-            return Forbid();
-
-        var listings = await _context.MaterialListings.AsNoTracking()
-            .Where(listing => listing.SupplierOrganizationId == supplier.Id)
-            .OrderByDescending(listing => listing.CreatedAt)
-            .ToListAsync();
-        ViewData["IsVerified"] = supplier.VerificationStatus == VerificationStatus.Verified;
-        return View(listings);
-    }
-
-=======
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
@@ -297,45 +216,10 @@ public class MaterialsController : Controller
     /// Displays the form to create a new material listing.
     /// Only verified suppliers may publish new listings.
     /// </summary>
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [Authorize(Roles = "Supplier")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-<<<<<<< HEAD
-        if (await GetCurrentSupplierAsync() is null)
-            return Forbid();
-        return View(new MaterialListingInputModel());
-    }
-
-    [Authorize(Roles = "Supplier")]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(MaterialListingInputModel model)
-    {
-        var supplier = await GetCurrentSupplierAsync();
-        if (supplier is null)
-            return Forbid();
-        if (!ModelState.IsValid)
-            return View(model);
-
-        _context.MaterialListings.Add(new MaterialListing
-        {
-            SupplierOrganizationId = supplier.Id,
-            Name = model.Name.Trim(),
-            Category = model.Category.Trim(),
-            Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
-            Unit = model.Unit.Trim(),
-            UnitPrice = model.UnitPrice,
-            AvailableQuantity = model.AvailableQuantity,
-            IsActive = true
-        });
-        await _context.SaveChangesAsync();
-        TempData["Notice"] = "Material listing created.";
-        return RedirectToAction(nameof(Manage));
-    }
-
-=======
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
@@ -419,23 +303,10 @@ public class MaterialsController : Controller
     /// Displays the form to edit an existing material listing.
     /// Server-side ownership check enforced via IOwnershipService (BR-07).
     /// </summary>
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [Authorize(Roles = "Supplier")]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-<<<<<<< HEAD
-        var supplier = await GetCurrentSupplierAsync();
-        if (supplier is null)
-            return Forbid();
-
-        var listing = await _context.MaterialListings.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.Id == id && item.SupplierOrganizationId == supplier.Id);
-        if (listing is null)
-            return NotFound();
-
-        return View(new MaterialListingInputModel
-=======
         if (id <= 0)
         {
             return NotFound();
@@ -462,7 +333,6 @@ public class MaterialsController : Controller
         }
 
         var viewModel = new MaterialListingFormViewModel
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
         {
             Id = listing.Id,
             Name = listing.Name,
@@ -470,43 +340,6 @@ public class MaterialsController : Controller
             Description = listing.Description,
             Unit = listing.Unit,
             UnitPrice = listing.UnitPrice,
-<<<<<<< HEAD
-            AvailableQuantity = listing.AvailableQuantity
-        });
-    }
-
-    [Authorize(Roles = "Supplier")]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, MaterialListingInputModel model)
-    {
-        var supplier = await GetCurrentSupplierAsync();
-        if (supplier is null)
-            return Forbid();
-        if (id != model.Id)
-            return BadRequest();
-        if (!ModelState.IsValid)
-            return View(model);
-
-        var listing = await _context.MaterialListings
-            .SingleOrDefaultAsync(item => item.Id == id && item.SupplierOrganizationId == supplier.Id);
-        if (listing is null)
-            return NotFound();
-
-        listing.Name = model.Name.Trim();
-        listing.Category = model.Category.Trim();
-        listing.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
-        listing.Unit = model.Unit.Trim();
-        listing.UnitPrice = model.UnitPrice;
-        listing.AvailableQuantity = model.AvailableQuantity;
-        listing.UpdatedAt = DateTime.UtcNow;
-        await _context.SaveChangesAsync();
-
-        TempData["Notice"] = "Material listing updated.";
-        return RedirectToAction(nameof(Manage));
-    }
-
-=======
             AvailableQuantity = listing.AvailableQuantity,
             RowVersion = listing.RowVersion
         };
@@ -575,52 +408,11 @@ public class MaterialsController : Controller
     /// Soft-deactivates a material listing (IsActive = false).
     /// Listings referenced by orders can never be hard-deleted (BR-05).
     /// </summary>
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
     [Authorize(Roles = "Supplier")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Deactivate(int id)
     {
-<<<<<<< HEAD
-        var supplier = await GetCurrentSupplierAsync();
-        if (supplier is null)
-            return Forbid();
-
-        var listing = await _context.MaterialListings
-            .SingleOrDefaultAsync(item => item.Id == id && item.SupplierOrganizationId == supplier.Id);
-        if (listing is null)
-            return NotFound();
-
-        listing.IsActive = false;
-        listing.UpdatedAt = DateTime.UtcNow;
-        await _context.SaveChangesAsync();
-        TempData["Notice"] = "Material listing deactivated.";
-        return RedirectToAction(nameof(Manage));
-    }
-
-    private Task<Organization?> GetCurrentSupplierAsync()
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is null)
-            return Task.FromResult<Organization?>(null);
-
-        return _context.Organizations.SingleOrDefaultAsync(organization =>
-            organization.OwnerUserId == userId && organization.Type == OrganizationType.Supplier);
-    }
-}
-
-public class MaterialListingCard
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Category { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public string Unit { get; set; } = string.Empty;
-    public decimal UnitPrice { get; set; }
-    public int AvailableQuantity { get; set; }
-    public string SupplierName { get; set; } = string.Empty;
-}
-=======
         if (id <= 0)
         {
             return NotFound();
@@ -658,4 +450,3 @@ public class MaterialListingCard
     }
 }
 
->>>>>>> 0efb38777d746a7b360b9dbbfa91e0f061e98385
