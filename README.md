@@ -220,6 +220,7 @@ Backups are mandatory before any schema change and prior to presentations:
 | **Project Documentation (PDF)** | [`docs/5-final/SILA_Project_Documentation.pdf`](docs/5-final/SILA_Project_Documentation.pdf) |
 | **API & Endpoints Documentation** | [`docs/5-final/api-documentation.md`](docs/5-final/api-documentation.md) & [`docs/5-final/SILA_API_Documentation.pdf`](docs/5-final/SILA_API_Documentation.pdf) |
 | **Graduation Presentation (PPTX)** | [`docs/5-final/SILA_Presentation.pptx`](docs/5-final/SILA_Presentation.pptx) |
+| **DEPI Roadmap Infographic** | [`docs/5-final/SILA_DEPI_Infographic.png`](docs/5-final/SILA_DEPI_Infographic.png) · [`.pptx`](docs/5-final/SILA_DEPI_Infographic.pptx) · [`.pdf`](docs/5-final/SILA_DEPI_Infographic.pdf) |
 | **Automated Test Suite & QA Reports** | [`tests/SILA.Tests/`](tests/SILA.Tests) & [`docs/4-testing/`](docs/4-testing) |
 
 ---
