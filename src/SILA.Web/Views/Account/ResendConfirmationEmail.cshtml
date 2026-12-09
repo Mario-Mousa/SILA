@@ -1,14 +1,14 @@
 @model SILA.Web.Models.ViewModels.Account.ResendConfirmationEmailViewModel
 @{
-    ViewData["Title"] = "Resend Confirmation Email";
+    ViewData["Title"] = L["Auth_ResendTitle"];
 }
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-6 col-lg-5">
         <div class="card p-4 p-md-5">
             <div class="text-center mb-4">
-                <h1 class="h3 fw-bold" style="color: var(--sila-forest);">Resend Email Verification</h1>
-                <p class="text-muted">Enter your registered email address and we'll send you a new confirmation link</p>
+                <h1 class="h3 fw-bold" style="color: var(--sila-forest);">@L["Auth_ResendHeading"]</h1>
+                <p class="text-muted">@L["Auth_ResendSub"]</p>
             </div>
 
             <partial name="_ValidationSummary" />
@@ -16,16 +16,16 @@
             <form asp-controller="Account" asp-action="ResendConfirmationEmail" method="post" novalidate>
                 <div class="mb-4">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" type="email" class="form-control" placeholder="name@example.com" autofocus />
+                    <input asp-for="Email" type="email" class="form-control" placeholder="@L["Auth_EmailPlaceholder"]" autofocus />
                     <span asp-validation-for="Email" class="field-validation-error"></span>
                 </div>
 
                 <div class="d-grid mb-3">
-                    <button type="submit" class="btn btn-primary btn-lg">Send Confirmation Link</button>
+                    <button type="submit" class="btn btn-primary btn-lg">@L["Auth_SendLink"]</button>
                 </div>
 
                 <div class="text-center text-muted small">
-                    Remembered your credentials? <a asp-controller="Account" asp-action="Login">Back to Sign In</a>
+                    @L["Auth_Remembered"] <a asp-controller="Account" asp-action="Login">@L["Auth_BackToLogin"]</a>
                 </div>
             </form>
         </div>
@@ -35,4 +35,3 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-

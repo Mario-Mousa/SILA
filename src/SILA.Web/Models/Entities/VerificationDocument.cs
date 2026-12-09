@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: VerificationDocument entity for role-specific uploaded proofs
-// What is left: // TODO(T2.2): Implement document upload with file-type and size limits
-// Depends on:  Organization
-// Used by:     T2.2
-// How to test: Database migration creates VerificationDocuments table with FK to Organizations
-// Notes:       Saved outside wwwroot, served only through authorized controller actions
-// ═══════════════════════════════════════════════════════
-
 namespace SILA.Web.Models.Entities;
 
 public class VerificationDocument

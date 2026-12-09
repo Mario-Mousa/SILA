@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: Profile ViewModels for viewing, editing, and uploading verification documents
-// What is left: // TODO(T2.3): Wire client-side styling and validation helpers
-// Depends on:  T1.1 (Organization, VerificationDocument, Enums)
-// Used by:     ProfileController, Views/Profile/*
-// How to test: View profile page as Brand, Factory, or Supplier; verify role-specific fields and document upload
-// Notes:       Enforces role-based display and strict file upload rules (.pdf, .png, .jpg, max 5MB)
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using SILA.Web.Models.Entities;

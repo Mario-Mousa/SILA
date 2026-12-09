@@ -2,8 +2,8 @@
 <input asp-for="Id" type="hidden" />
 <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" maxlength="150" /><span asp-validation-for="Name" class="field-validation-error"></span></div>
 <div class="row g-3 mb-3">
-    <div class="col-md-6"><label asp-for="Category" class="form-label"></label><input asp-for="Category" class="form-control" placeholder="Fabric, trims, thread…" maxlength="100" /><span asp-validation-for="Category" class="field-validation-error"></span></div>
-    <div class="col-md-6"><label asp-for="Unit" class="form-label"></label><input asp-for="Unit" class="form-control" placeholder="meter, kg, piece…" maxlength="30" /><span asp-validation-for="Unit" class="field-validation-error"></span></div>
+    <div class="col-md-6"><label asp-for="Category" class="form-label"></label><input asp-for="Category" class="form-control" placeholder="@L["Mat_CatPlaceholder"]" maxlength="100" /><span asp-validation-for="Category" class="field-validation-error"></span></div>
+    <div class="col-md-6"><label asp-for="Unit" class="form-label"></label><input asp-for="Unit" class="form-control" placeholder="@L["Mat_UnitPlaceholder"]" maxlength="30" /><span asp-validation-for="Unit" class="field-validation-error"></span></div>
 </div>
 <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" maxlength="2000"></textarea><span asp-validation-for="Description" class="field-validation-error"></span></div>
 <div class="row g-3 mb-4">

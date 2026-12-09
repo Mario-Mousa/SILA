@@ -1,14 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: Implemented OwnershipService enforcing BR-07 record-level authorization checks
-// What is left: // TODO(T3.2): Use CanAccessMaterialOrderAsync in OrdersController
-//               // TODO(T3.3): Use CanAccessManufacturingRequestAsync in ManufacturingRequestsController
-// Depends on:  T1.1 (Entities), T1.2 (IOwnershipService)
-// Used by:     All controllers and workflow services for record-level security (BR-07)
-// How to test: Unit test CanAccess* methods with authorized and unauthorized organization IDs; verify forbidden handling
-// Notes:       BR-07: Users can only access records where their organization is the owner or the addressee
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Services.Interfaces;
@@ -16,7 +5,7 @@ using SILA.Web.Services.Interfaces;
 namespace SILA.Web.Services.Implementations;
 
 /// <summary>
-/// Service implementation for central record-level authorization and organizational ownership checks (BR-07).
+/// Service implementation for central record-level authorization and organizational ownership checks.
 /// Prevents cross-organization data leakage and unauthorized modifications across both workflows.
 /// </summary>
 public class OwnershipService : IOwnershipService
@@ -54,7 +43,7 @@ public class OwnershipService : IOwnershipService
             return false;
         }
 
-        // BR-07: User's organization must be either the Brand (sender) or the Factory (recipient)
+        // User's organization must be either the Brand (sender) or the Factory (recipient)
         var hasAccess = await _context.ManufacturingRequests
             .AsNoTracking()
             .AnyAsync(r => r.Id == requestId &&
@@ -73,7 +62,7 @@ public class OwnershipService : IOwnershipService
             return false;
         }
 
-        // BR-07: User's organization must be either the Buyer (purchaser) or the Supplier (seller)
+        // User's organization must be either the Buyer (purchaser) or the Supplier (seller)
         var hasAccess = await _context.MaterialOrders
             .AsNoTracking()
             .AnyAsync(o => o.Id == orderId &&
@@ -92,7 +81,7 @@ public class OwnershipService : IOwnershipService
             return false;
         }
 
-        // BR-05 & BR-07: Only the Supplier organization that owns the listing may modify or deactivate it
+        // Only the Supplier organization that owns the listing may modify or deactivate it
         var ownsListing = await _context.MaterialListings
             .AsNoTracking()
             .AnyAsync(l => l.Id == listingId && l.SupplierOrganizationId == userOrgId.Value);

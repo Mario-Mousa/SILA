@@ -1,23 +1,10 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.1 | Owner: P3 | Status: DONE
-// What exists: MaterialsController handling public/buyer catalog browsing, search/filter, listing details, and supplier CRUD/deactivation
-// What is left: // TODO(T3.2): P1 connects direct "Place Material Order" CTA from Details / Catalog cards
-// Depends on:  IMaterialListingService, IOwnershipService, IOrganizationService, UserManager<ApplicationUser>
-// Used by:     Views/Materials/*, Navigation in _Layout.cshtml
-// How to test:
-//   1. Browse /Materials as anonymous / buyer: verify category filtering, keyword search, and 12-item pagination.
-//   2. As Supplier: visit /Materials/Manage, create a new listing, edit it, and deactivate it (verify BR-05 & BR-07).
-//   3. Attempt to edit another supplier's listing -> verify 403 Forbidden is returned.
-// Notes:       BR-01: UnitPrice > 0, AvailableQuantity >= 0. BR-05: Deactivate only (no hard deletes).
-//              BR-06: Out of stock at 0. BR-07: Record-level ownership authorization.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.ViewModels.Materials;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -28,23 +15,26 @@ public class MaterialsController : Controller
     private readonly IOrganizationService _organizationService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<MaterialsController> _logger;
+    private readonly IAppLocalizer _L;
 
     public MaterialsController(
         IMaterialListingService listingService,
         IOwnershipService ownershipService,
         IOrganizationService organizationService,
         UserManager<ApplicationUser> userManager,
-        ILogger<MaterialsController> logger)
+        ILogger<MaterialsController> logger,
+        IAppLocalizer? localizer = null)
     {
         _listingService = listingService;
         _ownershipService = ownershipService;
         _organizationService = organizationService;
         _userManager = userManager;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     /// <summary>
-    /// Displays the public & buyer raw materials catalog with keyword search, category filter, and pagination (D-08).
+    /// Displays the public & buyer raw materials catalog with keyword search, category filter, and pagination.
     /// Only active listings from verified supplier organizations are shown.
     /// </summary>
     [AllowAnonymous]
@@ -165,7 +155,7 @@ public class MaterialsController : Controller
             return NotFound();
         }
 
-        // BR-06: Can order only if user is Brand/Factory, listing is active, and stock > 0
+        // Can order only if user is Brand/Factory, listing is active, and stock > 0
         bool isBuyer = User.IsInRole("Brand") || User.IsInRole("Factory");
         bool canOrder = isBuyer && listing.IsActive && listing.AvailableQuantity > 0;
 
@@ -235,7 +225,7 @@ public class MaterialsController : Controller
         bool isVerified = await _organizationService.IsVerifiedAsync(org.Id);
         if (!isVerified)
         {
-            TempData["ErrorMessage"] = "Your organization must be verified by an Administrator before you can create material listings.";
+            TempData["ErrorMessage"] = _L["Msg_VerifyToAddListing"];
             return RedirectToAction(nameof(Manage));
         }
 
@@ -265,7 +255,7 @@ public class MaterialsController : Controller
         bool isVerified = await _organizationService.IsVerifiedAsync(org.Id);
         if (!isVerified)
         {
-            ModelState.AddModelError(string.Empty, "Your organization must be verified by an Administrator before publishing listings.");
+            ModelState.AddModelError(string.Empty, _L["Msg_VerifyToAddListing"]);
             return View(model);
         }
 
@@ -289,7 +279,7 @@ public class MaterialsController : Controller
         try
         {
             await _listingService.CreateListingAsync(listing);
-            TempData["SuccessMessage"] = $"Material listing '{listing.Name}' was successfully created.";
+            TempData["SuccessMessage"] = _L["Msg_ListingCreated", listing.Name];
             return RedirectToAction(nameof(Manage));
         }
         catch (ArgumentException ex)
@@ -301,7 +291,7 @@ public class MaterialsController : Controller
 
     /// <summary>
     /// Displays the form to edit an existing material listing.
-    /// Server-side ownership check enforced via IOwnershipService (BR-07).
+    /// Server-side ownership check enforced via IOwnershipService.
     /// </summary>
     [Authorize(Roles = "Supplier")]
     [HttpGet]
@@ -318,11 +308,11 @@ public class MaterialsController : Controller
             return Challenge();
         }
 
-        // BR-07: Record-level authorization
+        // Record-level authorization
         bool canModify = await _ownershipService.CanModifyMaterialListingAsync(user.Id, id);
         if (!canModify)
         {
-            _logger.LogWarning("User {UserId} attempted to edit material listing {Id} without ownership (BR-07)", user.Id, id);
+            _logger.LogWarning("User {UserId} attempted to edit material listing {Id} without ownership", user.Id, id);
             return Forbid();
         }
 
@@ -366,11 +356,11 @@ public class MaterialsController : Controller
             return Challenge();
         }
 
-        // BR-07: Record-level authorization
+        // Record-level authorization
         bool canModify = await _ownershipService.CanModifyMaterialListingAsync(user.Id, id);
         if (!canModify)
         {
-            _logger.LogWarning("User {UserId} attempted to save edits to material listing {Id} without ownership (BR-07)", user.Id, id);
+            _logger.LogWarning("User {UserId} attempted to save edits to material listing {Id} without ownership", user.Id, id);
             return Forbid();
         }
 
@@ -396,17 +386,17 @@ public class MaterialsController : Controller
         bool updated = await _listingService.UpdateListingAsync(listing);
         if (!updated)
         {
-            ModelState.AddModelError(string.Empty, "Another user has updated this listing in the meantime, or invalid values were provided. Please reload the page.");
+            ModelState.AddModelError(string.Empty, _L["Msg_ListingConcurrency"]);
             return View(model);
         }
 
-        TempData["SuccessMessage"] = $"Material listing '{listing.Name}' was successfully updated.";
+        TempData["SuccessMessage"] = _L["Msg_ListingUpdated", listing.Name];
         return RedirectToAction(nameof(Manage));
     }
 
     /// <summary>
     /// Soft-deactivates a material listing (IsActive = false).
-    /// Listings referenced by orders can never be hard-deleted (BR-05).
+    /// Listings referenced by orders can never be hard-deleted.
     /// </summary>
     [Authorize(Roles = "Supplier")]
     [HttpPost]
@@ -424,11 +414,11 @@ public class MaterialsController : Controller
             return Challenge();
         }
 
-        // BR-07: Record-level authorization
+        // Record-level authorization
         bool canModify = await _ownershipService.CanModifyMaterialListingAsync(user.Id, id);
         if (!canModify)
         {
-            _logger.LogWarning("User {UserId} attempted to deactivate material listing {Id} without ownership (BR-07)", user.Id, id);
+            _logger.LogWarning("User {UserId} attempted to deactivate material listing {Id} without ownership", user.Id, id);
             return Forbid();
         }
 
@@ -441,11 +431,11 @@ public class MaterialsController : Controller
         bool deactivated = await _listingService.DeactivateListingAsync(id, orgId.Value);
         if (!deactivated)
         {
-            TempData["ErrorMessage"] = "Could not deactivate the material listing.";
+            TempData["ErrorMessage"] = _L["Msg_DeactivateFail"];
             return RedirectToAction(nameof(Manage));
         }
 
-        TempData["SuccessMessage"] = "The material listing was deactivated and hidden from the public catalog. Order history remains preserved (BR-05).";
+        TempData["SuccessMessage"] = _L["Msg_ListingDeactivated", id];
         return RedirectToAction(nameof(Manage));
     }
 }

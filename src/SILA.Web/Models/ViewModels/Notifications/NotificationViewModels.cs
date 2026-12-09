@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: ViewModels for notification listing and item presentation
-// What is left: none
-// Depends on:  T1.1 (Notification entity)
-// Used by:     NotificationsController, Views/Notifications/Index.cshtml
-// How to test: View notifications list in browser; verify unread badge count and pagination
-// Notes:       Part 7.1: ViewModels used exclusively for views, never entities
-// ═══════════════════════════════════════════════════════
-
 namespace SILA.Web.Models.ViewModels.Notifications;
 
 public class NotificationItemViewModel

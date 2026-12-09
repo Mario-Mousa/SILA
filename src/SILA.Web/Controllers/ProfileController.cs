@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: ProfileController with record-level security, role-specific profile view/edit, and secure verification document uploads
-// What is left: // TODO(T2.3): Wire client-side profile view enhancements
-// Depends on:  T1.1 (Organization, VerificationDocument, Enums), T1.2 (IOrganizationService, IVerificationService), T2.1 (ApplicationUser)
-// Used by:     Views/Profile/*, Application navigation
-// How to test: Sign in as Brand/Factory/Supplier -> navigate to /Profile -> edit profile details -> upload .pdf or .png document -> verify status changes to PendingReview
-// Notes:       Enforces BR-07 record-level security; strictly validates document types (.pdf, .png, .jpg) and 5MB limit
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +6,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.Profile;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -27,24 +18,27 @@ public class ProfileController : Controller
     private readonly IVerificationService _verificationService;
     private readonly IWebHostEnvironment _env;
     private readonly ILogger<ProfileController> _logger;
+    private readonly IAppLocalizer _L;
 
     private static readonly string[] AllowedDocumentExtensions = [".pdf", ".png", ".jpg", ".jpeg"];
     private static readonly string[] AllowedLogoExtensions = [".png", ".jpg", ".jpeg", ".svg"];
-    private const long MaxDocumentSize = 5 * 1024 * 1024; // 5 MB
-    private const long MaxLogoSize = 2 * 1024 * 1024;     // 2 MB
+    private const long MaxDocumentSize = 5 * 1024 * 1024;
+    private const long MaxLogoSize = 2 * 1024 * 1024;
 
     public ProfileController(
         UserManager<ApplicationUser> userManager,
         IOrganizationService organizationService,
         IVerificationService verificationService,
         IWebHostEnvironment env,
-        ILogger<ProfileController> logger)
+        ILogger<ProfileController> logger,
+        IAppLocalizer? localizer = null)
     {
         _userManager = userManager;
         _organizationService = organizationService;
         _verificationService = verificationService;
         _env = env;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -144,7 +138,7 @@ public class ProfileController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // BR-07: Record-level authorization - user can only edit their own organization
+        // Record-level authorization - user can only edit their own organization
         var userOrg = await _organizationService.GetByUserIdAsync(user.Id);
         if (userOrg == null || userOrg.Id != model.OrganizationId)
         {
@@ -165,14 +159,14 @@ public class ProfileController : Controller
             var ext = Path.GetExtension(model.LogoFile.FileName).ToLowerInvariant();
             if (!AllowedLogoExtensions.Contains(ext))
             {
-                ModelState.AddModelError(nameof(model.LogoFile), "Invalid logo file format. Allowed: .png, .jpg, .jpeg, .svg.");
+                ModelState.AddModelError(nameof(model.LogoFile), _L["Msg_InvalidLogoFormat"]);
                 model.Role = userOrg.Type;
                 return View(model);
             }
 
             if (model.LogoFile.Length > MaxLogoSize)
             {
-                ModelState.AddModelError(nameof(model.LogoFile), "Logo size cannot exceed 2 MB.");
+                ModelState.AddModelError(nameof(model.LogoFile), _L["Msg_LogoTooBig"]);
                 model.Role = userOrg.Type;
                 return View(model);
             }
@@ -207,12 +201,12 @@ public class ProfileController : Controller
         var updated = await _organizationService.UpdateProfileAsync(userOrg);
         if (!updated)
         {
-            ModelState.AddModelError(string.Empty, "Failed to update profile. Please try again.");
+            ModelState.AddModelError(string.Empty, _L["Msg_ProfileUpdateFail"]);
             model.Role = userOrg.Type;
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Your organization profile has been successfully updated.";
+        TempData["SuccessMessage"] = _L["Msg_ProfileUpdated"];
         return RedirectToAction(nameof(Index));
     }
 
@@ -230,7 +224,7 @@ public class ProfileController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        // BR-07: Record-level authorization - user can only upload documents for their own organization
+        // Record-level authorization - user can only upload documents for their own organization
         var userOrg = await _organizationService.GetByUserIdAsync(user.Id);
         if (userOrg == null || userOrg.Id != model.OrganizationId)
         {
@@ -240,20 +234,20 @@ public class ProfileController : Controller
 
         if (model.File == null || model.File.Length == 0)
         {
-            TempData["ErrorMessage"] = "Please select a valid document file to upload.";
+            TempData["ErrorMessage"] = _L["Msg_SelectDocFile"];
             return RedirectToAction(nameof(Index));
         }
 
         var ext = Path.GetExtension(model.File.FileName).ToLowerInvariant();
         if (!AllowedDocumentExtensions.Contains(ext))
         {
-            TempData["ErrorMessage"] = "Unsupported file type. Allowed formats: .pdf, .png, .jpg, .jpeg.";
+            TempData["ErrorMessage"] = _L["Msg_UnsupportedDocType"];
             return RedirectToAction(nameof(Index));
         }
 
         if (model.File.Length > MaxDocumentSize)
         {
-            TempData["ErrorMessage"] = "File size exceeds the 5 MB limit. Please upload a smaller file.";
+            TempData["ErrorMessage"] = _L["Msg_DocTooBig"];
             return RedirectToAction(nameof(Index));
         }
 
@@ -275,12 +269,12 @@ public class ProfileController : Controller
 
             await _verificationService.SubmitVerificationDocumentAsync(userOrg.Id, docType, relativePath);
 
-            TempData["SuccessMessage"] = "Verification document uploaded successfully! Your account status is now Pending Review by Admin.";
+            TempData["SuccessMessage"] = _L["Msg_DocUploaded"];
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to upload verification document for Org {OrgId}", userOrg.Id);
-            TempData["ErrorMessage"] = "An unexpected error occurred while uploading the file. Please try again.";
+            TempData["ErrorMessage"] = _L["Msg_DocUploadFail"];
         }
 
         return RedirectToAction(nameof(Index));

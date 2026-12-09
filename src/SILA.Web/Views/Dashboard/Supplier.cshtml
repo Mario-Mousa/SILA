@@ -1,23 +1,12 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T3.4 | Owner: P4 | Status: DONE
-   What exists: Live Supplier Dashboard with live metric cards, pending order confirmation alerts,
-                and recent activity widget displaying received material orders
-   What is left: none
-   Depends on:  T1.1 (Organization), T1.3 (UI Tokens, _StatusBadge), T3.4 (RoleDashboardViewModel)
-   Used by:     Suppliers upon login
-   How to test: Sign in as supplier1@sila.com; verify live counts, pending orders to review, and recent order history
-   Notes:       Follows wireframes.md and project design guidelines; responsive across viewports
-   ═══════════════════════════════════════════════════════ *@
 @using SILA.Web.Models.Enums
 @model SILA.Web.Models.ViewModels.Dashboard.RoleDashboardViewModel
 @{
-    ViewData["Title"] = "Supplier Dashboard";
+    ViewData["Title"] = L["Dash_SupplierTitle"];
     var orgName = Model.Organization?.Name ?? Model.FullName;
     var isVerified = Model.Organization?.VerificationStatus == VerificationStatus.Verified;
 }
 
 <div class="dashboard-shell py-2">
-    <!-- Header with Verification Status -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
@@ -27,45 +16,42 @@
                     <partial name="_StatusBadge" model="Model.Organization.VerificationStatus" />
                 }
             </div>
-            <p class="text-muted mb-0">Supplier Workspace · Publish raw materials, manage inventory, and fulfill buyer material orders</p>
+            <p class="text-muted mb-0">@L["Dash_SupplierSub"]</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                ⚙️ Supplier Profile
+                ⚙️ @L["Dash_SupplierProfileBtn"]
             </a>
             <a asp-controller="Materials" asp-action="Manage" class="btn btn-outline-primary btn-sm @(!isVerified ? "disabled" : "")">
-                🧵 My Material Listings
+                🧵 @L["Mat_ManageTitle"]
             </a>
             <a asp-controller="Orders" asp-action="Index" class="btn btn-primary btn-sm">
-                📦 Review Orders
+                📦 @L["Dash_ReviewOrders"]
             </a>
             <a asp-controller="History" asp-action="Index" class="btn btn-outline-dark btn-sm">
-                📜 Audit History
+                📜 @L["Dash_AuditHistory"]
             </a>
         </div>
     </div>
 
     @if (!isVerified)
     {
-        <!-- Verification Notice Banner -->
         <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 shadow-sm" role="alert">
             <div class="d-flex align-items-center gap-3">
                 <span class="fs-3">⚠️</span>
                 <div>
-                    <h2 class="h6 fw-bold mb-0">Commercial Verification Pending</h2>
+                    <h2 class="h6 fw-bold mb-0">@L["Dash_SupplierVerifyTitle"]</h2>
                     <p class="small mb-0 text-muted">
-                        Your supplier account is currently <strong>@(Model.Organization?.VerificationStatus.ToString() ?? "Unverified")</strong>. 
-                        Publishing material listings and confirming orders requires administrative verification of your business documents.
+                        @L["Dash_SupplierVerifyDesc", L.Status(Model.Organization?.VerificationStatus ?? VerificationStatus.Unverified)]
                     </p>
                 </div>
             </div>
             <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm btn-outline-dark text-nowrap ms-3">
-                Submit Documents &rarr;
+                @L["Dash_SubmitDocs"] <span class="rtl-mirror">&rarr;</span>
             </a>
         </div>
     }
 
-    <!-- Live Metric Cards Grid -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-sm-4">
             <div class="card p-3 border-0 shadow-sm sila-metric-card h-100">
@@ -75,7 +61,7 @@
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold text-forest">@Model.Metric1Value</span>
-                    <span class="status-badge">@Model.Metric1StatusBadge</span>
+                    <span class="status-badge">@L.Status(Model.Metric1StatusBadge)</span>
                 </div>
                 <small class="text-muted mt-2 d-block">@Model.Metric1Subtext</small>
             </div>
@@ -89,7 +75,7 @@
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold" style="color: var(--sila-clay);">@Model.Metric2Value</span>
-                    <span class="status-badge">@Model.Metric2StatusBadge</span>
+                    <span class="status-badge">@L.Status(Model.Metric2StatusBadge)</span>
                 </div>
                 <small class="text-muted mt-2 d-block">@Model.Metric2Subtext</small>
             </div>
@@ -103,51 +89,48 @@
                 </div>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold text-forest">@Model.Metric3Value</span>
-                    <span class="status-badge">@Model.Metric3StatusBadge</span>
+                    <span class="status-badge">@L.Status(Model.Metric3StatusBadge)</span>
                 </div>
                 <small class="text-muted mt-2 d-block">@Model.Metric3Subtext</small>
             </div>
         </div>
     </div>
 
-    <!-- Quick Actions Row -->
     <div class="card p-3 mb-4 border-0 shadow-sm bg-sand-light">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span class="fw-semibold small text-muted">Quick Actions:</span>
+            <span class="fw-semibold small text-muted">@L["Dash_QuickActions"]</span>
             <div class="d-flex flex-wrap gap-2">
                 <a asp-controller="Materials" asp-action="Create" class="btn btn-sm btn-primary @(!isVerified ? "disabled" : "")">
-                    + Add New Material Listing
+                    @L["Dash_AddMaterialListing"]
                 </a>
                 <a asp-controller="Materials" asp-action="Manage" class="btn btn-sm btn-outline-primary">
-                    Manage Catalog Listings
+                    @L["Dash_ManageListings"]
                 </a>
                 <a asp-controller="Orders" asp-action="Index" class="btn btn-sm btn-outline-secondary">
-                    Orders Review Queue (@Model.Metric2Value)
+                    @L["Dash_OrdersQueueCount", Model.Metric2Value]
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Activity Sections Grid -->
     <div class="row g-4">
-        <!-- Live Recent Activity Widget -->
         <div class="col-12 col-lg-8">
             <div class="card p-4 border-0 shadow-sm h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-bold mb-0">Recent Incoming Material Orders</h2>
-                    <a asp-controller="Orders" asp-action="Index" class="small text-decoration-none">View All Orders &rarr;</a>
+                    <h2 class="h6 fw-bold mb-0">@L["Dash_RecentSupplierTitle"]</h2>
+                    <a asp-controller="Orders" asp-action="Index" class="small text-decoration-none">@L["Dash_ViewAllOrders"] <span class="rtl-mirror">&rarr;</span></a>
                 </div>
 
                 @if (!Model.RecentActivity.Any())
                 {
                     <div class="text-center py-5 text-muted">
                         <span class="fs-1 d-block mb-2">📦</span>
-                        <p class="mb-2 fw-semibold">No material orders received yet</p>
+                        <p class="mb-2 fw-semibold">@L["Dash_EmptySupplierTitle"]</p>
                         <p class="small mx-auto" style="max-width: 24rem;">
-                            Publish active listings in the catalog so clothing brands and factories can order your fabrics.
+                            @L["Dash_EmptySupplierDesc"]
                         </p>
                         <a asp-controller="Materials" asp-action="Create" class="btn btn-sm btn-outline-primary mt-2 @(!isVerified ? "disabled" : "")">
-                            Add Your First Listing
+                            @L["Dash_AddFirstListing"]
                         </a>
                     </div>
                 }
@@ -159,12 +142,12 @@
                             <div class="list-group-item px-0 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2 border-bottom">
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2 mb-1">
-                                        <span class="badge bg-info" style="font-size: 0.72rem;">@item.WorkflowTypeLabel</span>
+                                        <span class="badge bg-info" style="font-size: 0.72rem;">@L["Workflow_MatOrder"]</span>
                                         <span class="text-muted small">@item.CreatedAt.ToString("dd MMM yyyy")</span>
                                     </div>
                                     <h3 class="h6 fw-bold mb-1">@item.Title</h3>
                                     <p class="small text-muted mb-0">
-                                        <span>Customer @item.CounterpartyRole: <strong>@item.CounterpartyName</strong></span>
+                                        <span>@item.CounterpartyRole: <strong>@item.CounterpartyName</strong></span>
                                         <span class="mx-2">·</span>
                                         <span class="fw-semibold">@item.FormattedAmount</span>
                                     </p>
@@ -172,7 +155,7 @@
                                 <div class="d-flex flex-column align-items-sm-end gap-1 mt-2 mt-sm-0">
                                     <partial name="_StatusBadge" model="item.Status" />
                                     <a href="@item.DetailsUrl" class="small fw-semibold text-decoration-none mt-1">
-                                        @(item.RequiresAction ? "Review & Confirm →" : "View Order →")
+                                        @(item.RequiresAction ? L["Dash_ReviewAndConfirm"] : L["Dash_ViewOrder"]) <span class="rtl-mirror">&rarr;</span>
                                     </a>
                                 </div>
                             </div>
@@ -182,34 +165,33 @@
             </div>
         </div>
 
-        <!-- Notification Center & Shortcuts -->
         <div class="col-12 col-lg-4">
             <div class="card p-4 border-0 shadow-sm h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-bold mb-0">Notification Center</h2>
-                    <a asp-controller="Notifications" asp-action="Index" class="small text-decoration-none">Inbox (@Model.UnreadNotificationsCount) &rarr;</a>
+                    <h2 class="h6 fw-bold mb-0">@L["Dash_NotifCenter"]</h2>
+                    <a asp-controller="Notifications" asp-action="Index" class="small text-decoration-none">@L["Dash_InboxCount", Model.UnreadNotificationsCount] <span class="rtl-mirror">&rarr;</span></a>
                 </div>
 
                 @if (Model.UnreadNotificationsCount > 0)
                 {
                     <div class="alert alert-info py-2 px-3 small rounded-3 mb-3">
-                        🔔 You have <strong>@Model.UnreadNotificationsCount</strong> unread notification@(Model.UnreadNotificationsCount > 1 ? "s" : "").
+                        🔔 @L["Dash_UnreadBanner", Model.UnreadNotificationsCount]
                     </div>
                 }
                 else
                 {
                     <div class="text-center py-4 text-muted border-bottom mb-3" style="border-color: var(--sila-line) !important;">
                         <span class="fs-2 d-block mb-1">✨</span>
-                        <p class="small mb-0">All clear! No pending alerts.</p>
+                        <p class="small mb-0">@L["Dash_NoNewAlerts"]</p>
                     </div>
                 }
 
                 <div class="mt-auto pt-3 border-top">
-                    <h3 class="small fw-bold text-muted text-uppercase mb-2">Shortcuts</h3>
+                    <h3 class="small fw-bold text-muted text-uppercase mb-2">@L["Dash_Shortcuts"]</h3>
                     <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                        <li><a asp-controller="Orders" asp-action="Index" class="text-decoration-none">📥 Received Buyer Orders</a></li>
-                        <li><a asp-controller="Materials" asp-action="Manage" class="text-decoration-none">🧵 My Material Catalog</a></li>
-                        <li><a asp-controller="History" asp-action="Index" class="text-decoration-none">📜 Organization Audit Log</a></li>
+                        <li><a asp-controller="Orders" asp-action="Index" class="text-decoration-none">📥 @L["Dash_ShortcutReceivedOrders"]</a></li>
+                        <li><a asp-controller="Materials" asp-action="Manage" class="text-decoration-none">🧵 @L["Dash_ShortcutMyCatalog"]</a></li>
+                        <li><a asp-controller="History" asp-action="Index" class="text-decoration-none">📜 @L["Dash_ShortcutAudit"]</a></li>
                     </ul>
                 </div>
             </div>

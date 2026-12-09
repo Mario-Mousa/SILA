@@ -18,7 +18,7 @@ public class MaterialListingInputModel
     [Required, StringLength(30)]
     public string Unit { get; set; } = string.Empty;
 
-    [Range(typeof(decimal), "0.01", "9999999999999999")]
+    [Range(typeof(decimal), "0.01", "9999999999999999", ParseLimitsInInvariantCulture = true)]
     [Display(Name = "Price (EGP)")]
     public decimal UnitPrice { get; set; }
 

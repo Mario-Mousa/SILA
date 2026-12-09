@@ -1,22 +1,20 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.3 | Owner: P3 | Status: DONE
-// What exists: Client-side UI enhancements, validation helpers, responsive table scroll indicators, and interactive components
-// What is left: none
-// Depends on:  Bootstrap 5, jQuery, jQuery Validation
-// Used by:     All views
-// How to test: Submit invalid forms; verify focus moves to first invalid control; test alerts auto-dismiss; verify table responsive scroll
-// Notes:       Maintains accessibility focus ring and graceful enhancement
-// ═══════════════════════════════════════════════════════
+window.silaSetLanguage = function (lang) {
+    if (lang !== 'ar' && lang !== 'en') return;
+    try {
+        localStorage.setItem('sila_lang', lang);
+        sessionStorage.removeItem('sila_lang_sync');
+    } catch (e) {}
+    document.cookie = '.AspNetCore.Culture=' + encodeURIComponent('c=' + lang + '|uic=' + lang) + '; path=/; max-age=31536000; SameSite=Lax';
+    window.location.reload();
+};
 
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Accessible focus handling for validation summaries
     const validationSummary = document.querySelector('.validation-summary:not(:empty)');
     if (validationSummary) {
         validationSummary.setAttribute('tabindex', '-1');
         validationSummary.focus();
     }
 
-    // 2. Auto focus first invalid input on failed form submission
     document.querySelectorAll('form').forEach(form => {
         form.addEventListener('submit', function () {
             setTimeout(() => {
@@ -28,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 3. Auto dismiss alert messages after timeout if marked with .auto-dismiss
     document.querySelectorAll('.alert.auto-dismiss').forEach(alert => {
         setTimeout(() => {
             const bsAlert = new bootstrap.Alert(alert);

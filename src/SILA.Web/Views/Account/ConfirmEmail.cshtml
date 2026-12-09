@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Email Confirmation Status";
+    ViewData["Title"] = L["Auth_ConfirmResultTitle"];
     var isSuccess = ViewBag.IsSuccess == true;
     var message = ViewBag.Message as string;
 }
@@ -17,18 +17,18 @@
                     </div>
                 </div>
 
-                <h1 class="h3 fw-bold mb-3" style="color: var(--sila-forest);">Email Verified!</h1>
-                <p class="text-muted mb-3">@(message ?? "Your email has been confirmed successfully.")</p>
-                
+                <h1 class="h3 fw-bold mb-3" style="color: var(--sila-forest);">@L["Auth_EmailVerified"]</h1>
+                <p class="text-muted mb-3">@(message ?? L["Auth_EmailConfirmedDefault"])</p>
+
                 <div class="alert alert-light border text-start p-3 mb-4 mx-auto" style="max-width: 440px; background-color: var(--sila-sand); border-color: var(--sila-line) !important;">
                     <div class="small text-muted">
-                        <strong>Account Status: Unverified</strong><br />
-                        Your account is now active. Sign in to browse the marketplace and submit your business verification documents for Admin review.
+                        <strong>@L["Auth_StatusUnverifiedBox"]</strong><br />
+                        @L["Auth_StatusUnverifiedDesc"]
                     </div>
                 </div>
 
                 <div class="d-grid gap-2 col-sm-8 mx-auto">
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">Sign In to SILA</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">@L["Auth_SignInToSila"]</a>
                 </div>
             }
             else
@@ -42,15 +42,14 @@
                     </div>
                 </div>
 
-                <h1 class="h3 fw-bold mb-3 text-danger">Verification Failed</h1>
-                <p class="text-muted mb-4">@(message ?? "The email confirmation link is invalid or has expired.")</p>
+                <h1 class="h3 fw-bold mb-3 text-danger">@L["Auth_VerificationFailed"]</h1>
+                <p class="text-muted mb-4">@(message ?? L["Auth_LinkExpiredDefault"])</p>
 
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <a asp-controller="Account" asp-action="ResendConfirmationEmail" class="btn btn-primary">Request New Link</a>
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Back to Sign In</a>
+                    <a asp-controller="Account" asp-action="ResendConfirmationEmail" class="btn btn-primary">@L["Auth_RequestNewLink"]</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">@L["Auth_BackToLogin"]</a>
                 </div>
             }
         </div>
     </div>
 </div>
-

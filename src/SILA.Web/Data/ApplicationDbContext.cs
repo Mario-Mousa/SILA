@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: ApplicationDbContext with all DbSets, relationships, decimal precision, check constraints, indexes
-// What is left: // TODO(T1.2): Configure Identity options and seed default roles in DbSeeder
-// Depends on:  Entities and Enums
-// Used by:     T1.2, T2.1, T2.2, T2.4, T3.1, T3.2, T3.3, T3.4
-// How to test: dotnet ef database update applies all tables, FKs, and constraints to clean database
-// Notes:       Enforces decimal(18,2), AvailableQuantity >= 0 check constraint, RowVersion, Restrict delete behavior
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Models.Entities;
@@ -36,13 +26,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
-        // 1. Global delete behavior: Restrict on all foreign keys (Part 12.2)
+        // 1. Global delete behavior: Restrict on all foreign keys
         foreach (var relationship in builder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
             relationship.DeleteBehavior = DeleteBehavior.Restrict;
         }
 
-        // 2. Global decimal precision: decimal(18,2) for currency and financial figures (Part 6.1)
+        // 2. Global decimal precision: decimal(18,2) for currency and financial figures
         foreach (var property in builder.Model.GetEntityTypes()
             .SelectMany(t => t.GetProperties())
             .Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
@@ -98,7 +88,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             // Concurrency token (RowVersion)
             entity.Property(l => l.RowVersion).IsRowVersion();
 
-            // Check constraint: AvailableQuantity >= 0 (BR-01, Part 9 T1.1)
+            // Enforce non-negative available quantity at database level
             entity.ToTable(t => t.HasCheckConstraint("CK_MaterialListing_AvailableQuantity_NonNegative", "[AvailableQuantity] >= 0"));
 
             entity.HasIndex(l => l.IsActive);

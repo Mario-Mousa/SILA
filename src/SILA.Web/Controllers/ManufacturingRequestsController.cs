@@ -1,21 +1,11 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.3 | Owner: P2 | Status: DONE
-// What exists: Brand request form, protected details view, and Factory/Brand negotiation decision endpoints.
-// What is left: // TODO(T3.4): Link sent/received lists and dashboards to this controller.
-// Depends on:  T1.2 (Identity roles), T2.2 (verified factories), T2.4 (ownership checks), T3.3 service.
-// Used by:     Manufacturing Request views and role navigation.
-// How to test: Build the web project; exercise each endpoint as Brand and Factory users.
-// Notes:       Record-level access is checked with IOwnershipService and state/actor rules are enforced in the service.
-// ═══════════════════════════════════════════════════════
-
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.ManufacturingRequests;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -25,15 +15,18 @@ public sealed class ManufacturingRequestsController : Controller
     private readonly IManufacturingRequestService _requests;
     private readonly IOrganizationService _organizations;
     private readonly IOwnershipService _ownership;
+    private readonly IAppLocalizer _L;
 
     public ManufacturingRequestsController(
         IManufacturingRequestService requests,
         IOrganizationService organizations,
-        IOwnershipService ownership)
+        IOwnershipService ownership,
+        IAppLocalizer? localizer = null)
     {
         _requests = requests;
         _organizations = organizations;
         _ownership = ownership;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     [HttpGet]
@@ -77,7 +70,7 @@ public sealed class ManufacturingRequestsController : Controller
                 model.AttachmentPath,
                 model.Notes,
                 userId);
-            TempData["SuccessMessage"] = "Your Manufacturing Request was sent to the factory.";
+            TempData["SuccessMessage"] = _L["Msg_MfgSent"];
             return RedirectToAction(nameof(Details), new { id = request.Id });
         }
         catch (ArgumentException exception)
@@ -194,7 +187,7 @@ public sealed class ManufacturingRequestsController : Controller
         if (model.RequestId <= 0) return BadRequest();
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "The decision note is invalid. Please review it and try again.";
+            TempData["ErrorMessage"] = _L["Msg_MfgNoteInvalid"];
             return RedirectToAction(nameof(Details), new { id = model.RequestId });
         }
         return await ExecuteActionAsync(model.RequestId, action);
@@ -207,7 +200,7 @@ public sealed class ManufacturingRequestsController : Controller
         if (model.RequestId <= 0) return BadRequest();
         if (!ModelState.IsValid)
         {
-            TempData["ErrorMessage"] = "Enter a valid offer price greater than zero and a note of up to 500 characters.";
+            TempData["ErrorMessage"] = _L["Msg_MfgOfferInvalid"];
             return RedirectToAction(nameof(Details), new { id = model.RequestId });
         }
         return await ExecuteActionAsync(model.RequestId, action);
@@ -222,8 +215,8 @@ public sealed class ManufacturingRequestsController : Controller
 
         var succeeded = await action(requestId, organizationId.Value, userId);
         TempData[succeeded ? "SuccessMessage" : "ErrorMessage"] = succeeded
-            ? "The Manufacturing Request was updated."
-            : "That action is not allowed for the current request status or organization.";
+            ? _L["Msg_MfgUpdated"]
+            : _L["Msg_MfgActionDenied"];
         return RedirectToAction(nameof(Details), new { id = requestId });
     }
 

@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.3 | Owner: P2 | Status: DONE
-// What exists: View model for a request details page, including offer history and role/state action flags.
-// What is left: // TODO(T4.3): Review timeline copy and responsive behavior.
-// Depends on:  T1.1 (ManufacturingRequestStatus, RequestOffer), T2.4 (record access checks).
-// Used by:     ManufacturingRequestsController, Views/ManufacturingRequests/Details.cshtml.
-// How to test: Build the web project and load a request as each party.
-// Notes:       Views receive display data only, not EF entities.
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Models.ViewModels.ManufacturingRequests;

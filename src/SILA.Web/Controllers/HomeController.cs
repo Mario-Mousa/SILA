@@ -1,17 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.3 | Owner: P3 | Status: DONE
-// What exists: HomeController serving Home landing page, Role Choice screen, and public directories for Verified Suppliers & Factories
-// What is left: // TODO(T3.1): Link verified supplier cards directly to their public material listings
-// Depends on:  T1.1 (Organization, OrganizationType, VerificationStatus), T2.2 (IOrganizationService)
-// Used by:     Public visitors, Brand Owners, Factory Owners, Suppliers
-// How to test: 
-//   1. Visit / -> verify Hero, supply chain features, and Browse CTA buttons.
-//   2. Visit /Home/RoleChoice -> test selecting Brand, Factory, or Supplier with Login/Register toggle.
-//   3. Visit /Home/Suppliers & /Home/Factories -> test search by keyword, city filter, and pagination.
-//   4. Verify only Verified organizations appear in directory results.
-// Notes:       Follows wireframes.md and ui-guidelines.md; thin controller delegating queries to IOrganizationService.
-// ═══════════════════════════════════════════════════════
-
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SILA.Web.Models;

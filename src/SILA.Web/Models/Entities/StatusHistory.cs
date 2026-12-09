@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: StatusHistory append-only audit entity for all request & order transitions
-// What is left: // TODO(T2.4): Implement IStatusHistoryService to record entries on status changes
-// Depends on:  StatusRecordType, ApplicationUser
-// Used by:     T2.4, T3.2, T3.3, T3.4
-// How to test: Database migration creates StatusHistories table with immutable audit records
-// Notes:       BR-08: Append-only; users cannot edit or delete these rows
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Models.Entities;

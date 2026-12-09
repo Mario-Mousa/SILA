@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Access Denied";
+    ViewData["Title"] = L["Auth_AccessDeniedTitle"];
 }
 
 <div class="row justify-content-center">
@@ -13,32 +13,31 @@
                 </div>
             </div>
 
-            <h1 class="h3 fw-bold mb-3 text-danger">Access Denied</h1>
-            
+            <h1 class="h3 fw-bold mb-3 text-danger">@L["Auth_AccessDeniedTitle"]</h1>
+
             <p class="text-muted mb-4">
-                You do not have the required permissions or role authorization to view or interact with this resource.
+                @L["Auth_AccessDeniedDesc"]
             </p>
 
             <div class="alert alert-light border text-start p-3 mb-4" style="background-color: var(--sila-sand); border-color: var(--sila-line) !important;">
-                <p class="mb-1 small fw-semibold">Why am I seeing this?</p>
+                <p class="mb-1 small fw-semibold">@L["Auth_WhySeeing"]</p>
                 <ul class="mb-0 ps-3 small text-muted">
-                    <li>This area is restricted to a different organization role (Brand Owner, Factory Owner, Supplier, or Admin).</li>
-                    <li>SILA strictly enforces record-level and role-based authorization (BR-07).</li>
+                    <li>@L["Auth_ReasonRole"]</li>
+                    <li>@L["Auth_ReasonOrg"]</li>
                 </ul>
             </div>
 
             <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Return to Home</a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@L["Auth_ReturnHome"]</a>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">My Dashboard</a>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">@L["Auth_MyDashboard"]</a>
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Sign In</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">@L["Nav_SignIn"]</a>
                 }
             </div>
         </div>
     </div>
 </div>
-

@@ -1,23 +1,14 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T4.3 | Owner: P3 | Status: DONE
-   What exists: Brand Owner submission form for one Verified target factory with responsive layout, field-level error feedback, and accessible inputs
-   What is left: none
-   Depends on:  T1.1 (request fields), T2.2 (verified factory directory), T1.3 (shared layout), _ValidationSummary
-   Used by:     ManufacturingRequestsController.Create
-   How to test: Visit /ManufacturingRequests/Create as Brand; test invalid submissions (missing factory, negative offer, empty product type) to verify validation feedback
-   Notes:       SILA forest/sand design tokens, D-10 EGP currency per unit
-   ═══════════════════════════════════════════════════════ *@
 @model SILA.Web.Models.ViewModels.ManufacturingRequests.CreateManufacturingRequestViewModel
 @{
-    ViewData["Title"] = "New Manufacturing Request";
+    ViewData["Title"] = L["Mfg_CreateTitle"];
 }
 
 <div class="row justify-content-center">
     <div class="col-xl-9 col-lg-10">
         <div class="mb-4">
-            <p class="text-uppercase small fw-semibold text-muted mb-1">Brand Owner</p>
-            <h1 class="h2">New Manufacturing Request</h1>
-            <p class="text-muted">Send your product details and offer to one Verified factory. The offer is per unit in EGP.</p>
+            <p class="text-uppercase small fw-semibold text-muted mb-1">@L["Mfg_RoleEyebrow"]</p>
+            <h1 class="h2">@L["Mfg_CreateTitle"]</h1>
+            <p class="text-muted">@L["Mfg_CreateSub"]</p>
         </div>
 
         <form asp-action="Create" method="post" class="card p-4 p-md-5" novalidate>
@@ -25,7 +16,7 @@
             <div class="mb-3">
                 <label asp-for="FactoryOrganizationId" class="form-label"></label>
                 <select asp-for="FactoryOrganizationId" asp-items="Model.VerifiedFactories" class="form-select">
-                    <option value="">Choose a Verified factory</option>
+                    <option value="">@L["Mfg_SelectFactory"]</option>
                 </select>
                 <span asp-validation-for="FactoryOrganizationId" class="field-validation-error"></span>
             </div>
@@ -43,7 +34,7 @@
                 <div class="col-12">
                     <label asp-for="DesignSpecification" class="form-label"></label>
                     <textarea asp-for="DesignSpecification" class="form-control" rows="4" aria-describedby="design-help"></textarea>
-                    <div id="design-help" class="form-text">Optional. Describe the cut, fit, colors, or include key measurements.</div>
+                    <div id="design-help" class="form-text">@L["Mfg_DesignHelp"]</div>
                     <span asp-validation-for="DesignSpecification" class="field-validation-error"></span>
                 </div>
                 <div class="col-12">
@@ -55,13 +46,13 @@
                     <label asp-for="InitialOfferPrice" class="form-label"></label>
                     <div class="input-group">
                         <input asp-for="InitialOfferPrice" class="form-control" min="0.01" step="0.01" inputmode="decimal" />
-                        <span class="input-group-text">EGP / unit</span>
+                        <span class="input-group-text">@L["Mfg_EgpPerUnit"]</span>
                     </div>
                     <span asp-validation-for="InitialOfferPrice" class="field-validation-error"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="AttachmentPath" class="form-label"></label>
-                    <input asp-for="AttachmentPath" class="form-control" placeholder="https://… or stored file path" />
+                    <input asp-for="AttachmentPath" class="form-control" placeholder="@L["Mfg_AttachPlaceholder"]" />
                     <span asp-validation-for="AttachmentPath" class="field-validation-error"></span>
                 </div>
                 <div class="col-12">
@@ -71,8 +62,8 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Back</a>
-                <button type="submit" class="btn btn-primary">Send Manufacturing Request</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">@L["Common_Back"]</a>
+                <button type="submit" class="btn btn-primary">@L["Mfg_SendBtn"]</button>
             </div>
         </form>
     </div>

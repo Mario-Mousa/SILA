@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.2 | Owner: P1 | Status: DONE
-// What exists: OrdersController handling checkout, order details, supplier review/decision, status progression, and cancellation
-// What is left: // TODO(T3.4): Connect with unified Sent/Received requests and orders dashboard
-// Depends on:  T1.1 (Entities), T1.2 (IMaterialOrderService, IOwnershipService, IStatusHistoryService), T2.4 (Shared services)
-// Used by:     Views/Orders/*, Navigation in _Layout.cshtml
-// How to test: Place order as Buyer -> verify Details; Log in as Supplier -> Confirm/Reject order; Check stock deduction (BR-03)
-// Notes:       Enforces BR-07 record-level authorization on every action; BR-02 single supplier; BR-03 atomic confirmation
-// ═══════════════════════════════════════════════════════
-
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -18,13 +8,10 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.Orders;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
-/// <summary>
-/// Controller managing buyer checkout, order details, supplier confirmation/rejection,
-/// and order fulfillment lifecycle progression.
-/// </summary>
 [Authorize]
 public class OrdersController : Controller
 {
@@ -33,19 +20,22 @@ public class OrdersController : Controller
     private readonly IStatusHistoryService _statusHistoryService;
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAppLocalizer _L;
 
     public OrdersController(
         IMaterialOrderService orderService,
         IOwnershipService ownershipService,
         IStatusHistoryService statusHistoryService,
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IAppLocalizer? localizer = null)
     {
         _orderService = orderService;
         _ownershipService = ownershipService;
         _statusHistoryService = statusHistoryService;
         _context = context;
         _userManager = userManager;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     /// <summary>
@@ -60,7 +50,7 @@ public class OrdersController : Controller
 
         if (!userOrgId.HasValue)
         {
-            TempData["ErrorMessage"] = "You must have an organization profile to view orders.";
+            TempData["ErrorMessage"] = _L["Msg_NeedOrgProfile"];
             return RedirectToAction("Index", "Home");
         }
 
@@ -105,7 +95,7 @@ public class OrdersController : Controller
         var buyerOrgId = await _ownershipService.GetUserOrganizationIdAsync(userId);
         if (!buyerOrgId.HasValue)
         {
-            TempData["ErrorMessage"] = "Your account is not linked to an organization profile.";
+            TempData["ErrorMessage"] = _L["Msg_NeedOrgProfile"];
             return RedirectToAction("Index", "Home");
         }
 
@@ -121,20 +111,19 @@ public class OrdersController : Controller
 
         if (listing.SupplierOrganizationId == buyerOrgId.Value)
         {
-            TempData["ErrorMessage"] = "You cannot purchase raw materials from your own organization.";
+            TempData["ErrorMessage"] = _L["Msg_SelfOrderBlocked"];
             return RedirectToAction("Details", "Materials", new { id = listingId });
         }
 
         if (!listing.IsActive)
         {
-            TempData["ErrorMessage"] = "This listing is deactivated and cannot be ordered (BR-05).";
+            TempData["ErrorMessage"] = _L["Msg_ListingDeactivatedOrder"];
             return RedirectToAction("Browse", "Materials");
         }
 
-        // BR-06: Out of stock indicator at 0
         if (listing.AvailableQuantity <= 0)
         {
-            TempData["ErrorMessage"] = "This material is currently out of stock and cannot be ordered (BR-06).";
+            TempData["ErrorMessage"] = _L["Msg_OutOfStockOrder"];
             return RedirectToAction("Details", "Materials", new { id = listingId });
         }
 
@@ -171,7 +160,7 @@ public class OrdersController : Controller
         var buyerOrgId = await _ownershipService.GetUserOrganizationIdAsync(userId);
         if (!buyerOrgId.HasValue)
         {
-            TempData["ErrorMessage"] = "Your account is not linked to an organization profile.";
+            TempData["ErrorMessage"] = _L["Msg_NeedOrgProfile"];
             return RedirectToAction("Index", "Home");
         }
 
@@ -187,7 +176,7 @@ public class OrdersController : Controller
                 model.SupplierOrgId,
                 new[] { (model.ListingId, model.Quantity) });
 
-            TempData["SuccessMessage"] = $"Material Order #{order.Id} submitted successfully and is pending supplier review.";
+            TempData["SuccessMessage"] = _L["Msg_OrderSubmitted", order.Id];
             return RedirectToAction(nameof(Details), new { id = order.Id });
         }
         catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException)
@@ -199,7 +188,7 @@ public class OrdersController : Controller
 
     /// <summary>
     /// Displays complete details of an order including line snapshots, financial totals,
-    /// status badges, and chronological audit history (BR-07, BR-08).
+    /// status badges, and chronological audit history.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Details(int id)
@@ -211,7 +200,7 @@ public class OrdersController : Controller
 
         var userId = GetUserId();
 
-        // BR-07: Record-level authorization - user's organization must be Buyer or Supplier
+        // Record-level authorization - user's organization must be Buyer or Supplier
         var hasAccess = await _ownershipService.CanAccessMaterialOrderAsync(userId, id);
         if (!hasAccess)
         {
@@ -240,7 +229,7 @@ public class OrdersController : Controller
     }
 
     /// <summary>
-    /// Confirms a pending order and atomically deducts inventory using RowVersion concurrency (BR-03).
+    /// Confirms a pending order and atomically deducts inventory using RowVersion concurrency.
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -263,11 +252,11 @@ public class OrdersController : Controller
         var success = await _orderService.ConfirmOrderAsync(id, userOrgId.Value, userId);
         if (success)
         {
-            TempData["SuccessMessage"] = $"Order #{id} confirmed successfully! Inventory has been atomically deducted (BR-03).";
+            TempData["SuccessMessage"] = _L["Msg_OrderConfirmed", id];
         }
         else
         {
-            TempData["ErrorMessage"] = "Could not confirm order. Insufficient available stock or concurrent modification detected (BR-03).";
+            TempData["ErrorMessage"] = _L["Msg_OrderConfirmFail"];
         }
 
         return RedirectToAction(nameof(Details), new { id });
@@ -296,18 +285,18 @@ public class OrdersController : Controller
 
         if (string.IsNullOrWhiteSpace(model.Reason))
         {
-            TempData["ErrorMessage"] = "A rejection reason is required (Part 4.4).";
+            TempData["ErrorMessage"] = _L["Msg_RejectReasonReq"];
             return RedirectToAction(nameof(Details), new { id = model.OrderId });
         }
 
         var success = await _orderService.RejectOrderAsync(model.OrderId, userOrgId.Value, userId, model.Reason);
         if (success)
         {
-            TempData["SuccessMessage"] = $"Order #{model.OrderId} was rejected.";
+            TempData["SuccessMessage"] = _L["Msg_OrderRejected", model.OrderId];
         }
         else
         {
-            TempData["ErrorMessage"] = "Could not reject order. It may have already transitioned to another status.";
+            TempData["ErrorMessage"] = _L["Msg_OrderRejectFail"];
         }
 
         return RedirectToAction(nameof(Details), new { id = model.OrderId });
@@ -337,11 +326,11 @@ public class OrdersController : Controller
         var success = await _orderService.DispatchOrderAsync(id, userOrgId.Value, userId);
         if (success)
         {
-            TempData["SuccessMessage"] = $"Order #{id} has been marked as Dispatched.";
+            TempData["SuccessMessage"] = _L["Msg_OrderDispatched", id];
         }
         else
         {
-            TempData["ErrorMessage"] = "Could not mark order as dispatched. It must be in Confirmed status.";
+            TempData["ErrorMessage"] = _L["Msg_OrderDispatchFail"];
         }
 
         return RedirectToAction(nameof(Details), new { id });
@@ -371,18 +360,18 @@ public class OrdersController : Controller
         var success = await _orderService.DeliverOrderAsync(id, userOrgId.Value, userId);
         if (success)
         {
-            TempData["SuccessMessage"] = $"Order #{id} has been marked as Delivered.";
+            TempData["SuccessMessage"] = _L["Msg_OrderDelivered", id];
         }
         else
         {
-            TempData["ErrorMessage"] = "Could not mark order as delivered. It must be in Dispatched status.";
+            TempData["ErrorMessage"] = _L["Msg_OrderDeliverFail"];
         }
 
         return RedirectToAction(nameof(Details), new { id });
     }
 
     /// <summary>
-    /// Allows the buyer to cancel an order strictly while it is in PendingReview status (Part 4.4).
+    /// Allows the buyer to cancel an order while it is pending review.
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -405,11 +394,11 @@ public class OrdersController : Controller
         var success = await _orderService.CancelOrderAsync(id, userOrgId.Value, userId);
         if (success)
         {
-            TempData["SuccessMessage"] = $"Order #{id} has been cancelled.";
+            TempData["SuccessMessage"] = _L["Msg_OrderCancelled", id];
         }
         else
         {
-            TempData["ErrorMessage"] = "Could not cancel order. Only orders in PendingReview status can be cancelled.";
+            TempData["ErrorMessage"] = _L["Msg_OrderCancelFail"];
         }
 
         return RedirectToAction(nameof(Details), new { id });

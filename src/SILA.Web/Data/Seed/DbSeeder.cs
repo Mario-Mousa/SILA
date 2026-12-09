@@ -1,16 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: Comprehensive DbSeeder provisioning Identity roles, Admin, >=2 verified organizations per role,
-//               >=50 realistic Egyptian textile material listings, sample manufacturing requests with negotiation rounds,
-//               sample material orders with line snapshots and stock movements, status history records, and notifications.
-// What is left: none
-// Depends on:  T1.1 (ApplicationDbContext, Entities, Enums), T1.2 (Identity, Roles)
-// Used by:     Program.cs (runs on application startup in Development mode)
-// How to test: Wipe local DB / update database; run application; verify AspNetUsers, Organizations,
-//              MaterialListings (>=50), ManufacturingRequests, and MaterialOrders tables are populated
-// Notes:       Idempotent execution: checks if entities already exist prior to insertion
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Models.Entities;
@@ -53,7 +40,7 @@ public static class DbSeeder
             }
 
             // ────────────────────────────────────────────────────────────────
-            // 2. Seed Default Admin User (D-02)
+            // 2. Seed Default Admin User
             // ────────────────────────────────────────────────────────────────
             const string adminEmail = "admin@sila.com";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
@@ -191,7 +178,7 @@ public static class DbSeeder
             }
 
             // ────────────────────────────────────────────────────────────────
-            // 5. Seed Sample Manufacturing Requests with Negotiation Rounds (D-01, D-03, D-11)
+            // 5. Seed Sample Manufacturing Requests with Negotiation Rounds
             // ────────────────────────────────────────────────────────────────
             if (!await context.ManufacturingRequests.AnyAsync())
             {
@@ -311,7 +298,7 @@ public static class DbSeeder
             }
 
             // ────────────────────────────────────────────────────────────────
-            // 6. Seed Sample Material Orders & Snapshots (BR-02, BR-04)
+            // 6. Seed Sample Material Orders & Snapshots
             // ────────────────────────────────────────────────────────────────
             if (!await context.MaterialOrders.AnyAsync())
             {
@@ -417,7 +404,7 @@ public static class DbSeeder
             }
 
             // ────────────────────────────────────────────────────────────────
-            // 7. Seed StatusHistory Audit Trail (BR-08)
+            // 7. Seed StatusHistory Audit Trail
             // ────────────────────────────────────────────────────────────────
             if (!await context.StatusHistories.AnyAsync())
             {
@@ -468,7 +455,7 @@ public static class DbSeeder
             }
 
             // ────────────────────────────────────────────────────────────────
-            // 8. Seed In-App Notifications (BR-10)
+            // 8. Seed In-App Notifications
             // ────────────────────────────────────────────────────────────────
             if (!await context.Notifications.AnyAsync())
             {

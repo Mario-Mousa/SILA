@@ -1,14 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: MaterialListing entity with RowVersion concurrency token and stock attributes
-// What is left: // TODO(T3.1): Implement listing CRUD, deactivate, and catalog browse
-//               // TODO(T3.2): Use conditional update and RowVersion during order confirmation
-// Depends on:  Organization
-// Used by:     T3.1, T3.2, T4.1
-// How to test: Database migration creates MaterialListings table with check constraint AvailableQuantity >= 0
-// Notes:       BR-05: Referenced listings cannot be hard-deleted, only deactivated
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 
 namespace SILA.Web.Models.Entities;

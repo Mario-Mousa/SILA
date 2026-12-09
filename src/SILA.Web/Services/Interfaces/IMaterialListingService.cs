@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for Supplier material catalog and Buyer browsing
-// What is left: // TODO(T3.1): Implement MaterialListingService with CRUD, deactivation, search/filter, and concurrency
-// Depends on:  T1.1 (MaterialListing entity, ApplicationDbContext)
-// Used by:     T3.1, T3.2, MaterialsController
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       BR-05: Listings with existing orders are deactivated, never hard-deleted. BR-06: Out of stock at 0
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 
 namespace SILA.Web.Services.Interfaces;
@@ -33,7 +23,7 @@ public interface IMaterialListingService
     Task<bool> UpdateListingAsync(MaterialListing listing);
 
     /// <summary>
-    /// Soft-deactivates a listing (IsActive = false) so it cannot be ordered further while preserving order history (BR-05).
+    /// Soft-deactivates a listing (IsActive = false) so it cannot be ordered further while preserving order history.
     /// </summary>
     Task<bool> DeactivateListingAsync(int id, int supplierOrgId);
 
@@ -43,7 +33,7 @@ public interface IMaterialListingService
     Task<IEnumerable<MaterialListing>> GetSupplierListingsAsync(int supplierOrgId);
 
     /// <summary>
-    /// Browses active material listings with optional keyword search, category filter, and pagination (D-08).
+    /// Browses active material listings with optional keyword search, category filter, and pagination.
     /// </summary>
     Task<(IEnumerable<MaterialListing> Items, int TotalCount)> BrowseActiveListingsAsync(
         string? search = null,

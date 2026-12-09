@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.2 | Owner: P1 | Status: DONE
-// What exists: ViewModels for Material Order checkout and submission
-// What is left: // TODO(T3.4): Wire into Sent/Received dashboard tabs
-// Depends on:  T1.1 (MaterialListing, Organization), T3.1 (MaterialListingService)
-// Used by:     OrdersController.Checkout, Views/Orders/Checkout.cshtml
-// How to test: Browse material -> Click Order -> verify checkout summary with snapshot price in EGP
-// Notes:       BR-01: Quantities are positive. BR-02: Single supplier. BR-04: Snapshot values.
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 
 namespace SILA.Web.Models.ViewModels.Orders;
@@ -43,6 +33,6 @@ public class OrderCheckoutSubmitModel
     public int SupplierOrgId { get; set; }
 
     [Required(ErrorMessage = "Quantity is required.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Quantity must be a positive integer (BR-01).")]
+    [Range(1, int.MaxValue, ErrorMessage = "Quantity must be a positive integer.")]
     public int Quantity { get; set; }
 }

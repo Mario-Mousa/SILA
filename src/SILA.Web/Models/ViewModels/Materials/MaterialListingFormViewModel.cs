@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.1 | Owner: P3 | Status: DONE
-// What exists: Material listing form ViewModel for Create and Edit actions with client and server validation
-// What is left: // TODO(T3.2): P1 reads listing details during order placement
-// Depends on:  T1.1 (MaterialListing entity)
-// Used by:     MaterialsController (Create/Edit actions), Views/Materials/Create.cshtml, Views/Materials/Edit.cshtml
-// How to test: Submit form with invalid data -> verify validation errors; submit valid data -> listing saved
-// Notes:       BR-01: Unit price > 0, Available quantity >= 0. D-10: Currency is EGP.
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 
 namespace SILA.Web.Models.ViewModels.Materials;
@@ -36,12 +26,12 @@ public class MaterialListingFormViewModel
     public string Unit { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Unit price is required.")]
-    [Range(0.01, 1000000.00, ErrorMessage = "Unit price must be strictly greater than 0 (BR-01).")]
+    [Range(0.01, 1000000.00, ErrorMessage = "Unit price must be strictly greater than 0.")]
     [Display(Name = "Unit Price (EGP)")]
     public decimal UnitPrice { get; set; }
 
     [Required(ErrorMessage = "Available quantity is required.")]
-    [Range(0, 10000000, ErrorMessage = "Available quantity must be 0 or greater (BR-01).")]
+    [Range(0, 10000000, ErrorMessage = "Available quantity must be 0 or greater.")]
     [Display(Name = "Available Quantity")]
     public int AvailableQuantity { get; set; }
 

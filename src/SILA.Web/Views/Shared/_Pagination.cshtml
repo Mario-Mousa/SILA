@@ -10,14 +10,14 @@
     <nav aria-label="Pagination" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
-                <a class="page-link" asp-controller="@controller" asp-action="@action" asp-all-route-data="@routeValues" asp-route-page="@(currentPage - 1)" aria-label="Previous page">Previous</a>
+                <a class="page-link" asp-controller="@controller" asp-action="@action" asp-all-route-data="@routeValues" asp-route-page="@(currentPage - 1)" aria-label="@L["Common_Previous"]">@L["Common_Previous"]</a>
             </li>
             @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
             {
                 <li class="page-item @(pageNumber == currentPage ? "active" : "")"><a class="page-link" asp-controller="@controller" asp-action="@action" asp-all-route-data="@routeValues" asp-route-page="@pageNumber" aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a></li>
             }
             <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
-                <a class="page-link" asp-controller="@controller" asp-action="@action" asp-all-route-data="@routeValues" asp-route-page="@(currentPage + 1)" aria-label="Next page">Next</a>
+                <a class="page-link" asp-controller="@controller" asp-action="@action" asp-all-route-data="@routeValues" asp-route-page="@(currentPage + 1)" aria-label="@L["Common_Next"]">@L["Common_Next"]</a>
             </li>
         </ul>
     </nav>

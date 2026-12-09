@@ -1,76 +1,105 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T4.3 | Owner: P3 | Status: DONE
-   What exists: Shared SILA shell with role-aware navigation, dynamic notification bell, Orders link for buyers/suppliers, and responsive content area
-   What is left: none
-   Depends on:  T1.2 (Identity roles), T2.3 (public/auth pages), T2.4 (notification count), T3.2 (Orders), T3.4 (Requests/Dashboards)
-   Used by:     All web views
-   How to test: Log in as Brand, Factory, Supplier, Admin, and visit as anonymous; verify correct nav links appear including Orders and Requests
-   Notes:       SILA forest/sand design system, accessible skip-link, and mobile-responsive navbar
-   ═══════════════════════════════════════════════════════ *@
 @{
     var isAuthenticated = User?.Identity?.IsAuthenticated == true;
     var isAdmin = User?.IsInRole("Admin") == true;
     var isSupplier = User?.IsInRole("Supplier") == true;
     var isFactory = User?.IsInRole("Factory") == true;
     var isBrand = User?.IsInRole("Brand") == true;
+    var lang = L.CurrentLanguage;
+    var dir = L.IsRtl ? "rtl" : "ltr";
+    var nextLang = L.IsRtl ? "en" : "ar";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@lang" dir="@dir">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#153d35" />
-    <title>@ViewData["Title"] - SILA</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] - @L["Brand_Name"]</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('sila_lang');
+                var serverLang = '@lang';
+                if ((saved === 'ar' || saved === 'en') && saved !== serverLang) {
+                    document.cookie = '.AspNetCore.Culture=' + encodeURIComponent('c=' + saved + '|uic=' + saved) + '; path=/; max-age=31536000; SameSite=Lax';
+                    document.documentElement.setAttribute('lang', saved);
+                    document.documentElement.setAttribute('dir', saved === 'ar' ? 'rtl' : 'ltr');
+                    if (!sessionStorage.getItem('sila_lang_sync')) {
+                        sessionStorage.setItem('sila_lang_sync', '1');
+                        window.location.reload();
+                    }
+                } else {
+                    sessionStorage.removeItem('sila_lang_sync');
+                    localStorage.setItem('sila_lang', serverLang);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    @if (L.IsRtl)
+    {
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" />
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SILA.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">@L["Nav_SkipToContent"]</a>
     <header class="site-header">
-        <nav class="navbar navbar-expand-lg sila-nav" aria-label="Main navigation">
+        <nav class="navbar navbar-expand-lg sila-nav" aria-label="@L["Nav_ToggleMenu"]">
             <div class="container">
-                <a class="navbar-brand sila-brand" asp-controller="Home" asp-action="Index" aria-label="SILA home"><span class="brand-mark" aria-hidden="true">ص</span><span>SILA</span></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
-                <div class="collapse navbar-collapse" id="mainNavigation">
+                <a class="navbar-brand sila-brand" asp-controller="Home" asp-action="Index" aria-label="@L["Brand_Name"]"><span class="brand-mark" aria-hidden="true">ص</span><span>@L["Brand_Name"]</span></a>
+                <div class="d-flex align-items-center gap-2 order-lg-3 ms-lg-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm lang-toggle-btn" onclick="window.silaSetLanguage('@nextLang')" aria-label="@L["Lang_ToggleAria"]">
+                        @L["Lang_ToggleLabel"]
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="@L["Nav_ToggleMenu"]"><span class="navbar-toggler-icon"></span></button>
+                </div>
+                <div class="collapse navbar-collapse order-lg-2" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                         @if (isAuthenticated)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">@L["Nav_Dashboard"]</a></li>
                             @if (isBrand || isFactory)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Index">Materials</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Index">@L["Nav_Materials"]</a></li>
                             }
                             @if (isBrand)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Create">New production request</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Requests" asp-action="Create">@L["Nav_NewProductionRequest"]</a></li>
                             }
                             @if (isSupplier)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Manage">My listings</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Manage">@L["Nav_MyListings"]</a></li>
                             }
                             @if (isBrand || isFactory || isSupplier)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index">Orders</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index">@L["Nav_Orders"]</a></li>
                             }
                             @if (isBrand || isFactory || isSupplier)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Requests">Requests</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Requests">@L["Nav_Requests"]</a></li>
                             }
-                            <li class="nav-item"><a class="nav-link" asp-controller="Notifications" asp-action="Index">Notifications <partial name="_NotificationBell" /></a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Profile" asp-action="Index">Profile</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Notifications" asp-action="Index">@L["Nav_Notifications"] <partial name="_NotificationBell" /></a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Profile" asp-action="Index">@L["Nav_Profile"]</a></li>
                             @if (isAdmin)
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Verification review</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">@L["Nav_VerificationReview"]</a></li>
                             }
-                            <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button class="btn btn-outline-primary btn-sm ms-lg-2" type="submit">Sign out</button></form></li>
+                            <li class="nav-item"><form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button class="btn btn-outline-primary btn-sm ms-lg-2" type="submit">@L["Nav_SignOut"]</button></form></li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Index">Browse materials</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Sign in</a></li>
-                            <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" asp-controller="Account" asp-action="Register">Create account</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">@L["Nav_Home"]</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Materials" asp-action="Index">@L["Nav_BrowseMaterials"]</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">@L["Nav_SignIn"]</a></li>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" asp-controller="Account" asp-action="Register">@L["Nav_CreateAccount"]</a></li>
                         }
                     </ul>
                 </div>
@@ -80,7 +109,7 @@
     <main id="main-content" class="container page-shell" role="main">
         @RenderBody()
     </main>
-    <footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span>© 2026 SILA · Connecting Egypt’s fashion supply chain</span><a asp-controller="Home" asp-action="Privacy">Privacy</a></div></footer>
+    <footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span>@L["Footer_Copyright"]</span><a asp-controller="Home" asp-action="Privacy">@L["Footer_Privacy"]</a></div></footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: Full implementation of IVerificationService: verification document persistence, transition to PendingReview, pending queue retrieval for Admin, and Approve/Reject with mandatory reason
-// What is left: // TODO(T2.4): NotificationService implementation will persist in-app notification records for admin decisions
-// Depends on:  T1.1 (Organization, VerificationDocument, VerificationStatus, ApplicationDbContext), T1.2 (IVerificationService, INotificationService)
-// Used by:     ProfileController, AdminController
-// How to test: Upload document -> verify status transitions to PendingReview -> log in as Admin -> approve or reject with note -> verify status updates
-// Notes:       Rejection requires a mandatory note (BR-11, D-02). Documents uploaded are linked to Organization.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SILA.Web.Data;
@@ -52,7 +42,7 @@ public class VerificationService : IVerificationService
 
         _context.VerificationDocuments.Add(document);
 
-        // Transition organization status to PendingReview when documents are submitted (Part 4.1)
+        // Transition organization status to PendingReview when documents are submitted
         org.VerificationStatus = VerificationStatus.PendingReview;
         org.UpdatedAt = DateTime.UtcNow;
 
@@ -99,7 +89,7 @@ public class VerificationService : IVerificationService
         await _context.SaveChangesAsync();
         _logger.LogInformation("Organization {OrgId} ({OrgName}) approved by Admin.", org.Id, org.Name);
 
-        // Trigger in-app notification for the organization owner (BR-10)
+        // Notify organization owner
         try
         {
             await _notificationService.CreateNotificationAsync(
@@ -109,7 +99,6 @@ public class VerificationService : IVerificationService
         }
         catch (NotImplementedException)
         {
-            // TODO(T2.4): NotificationService will be fully active once P4 completes T2.4
             _logger.LogDebug("NotificationService not yet implemented; skipped notification for org {OrgId}.", org.Id);
         }
 
@@ -139,7 +128,7 @@ public class VerificationService : IVerificationService
         await _context.SaveChangesAsync();
         _logger.LogInformation("Organization {OrgId} ({OrgName}) rejected by Admin with note: {Note}", org.Id, org.Name, note);
 
-        // Trigger in-app notification for the organization owner (BR-10)
+        // Notify organization owner
         try
         {
             await _notificationService.CreateNotificationAsync(
@@ -149,7 +138,6 @@ public class VerificationService : IVerificationService
         }
         catch (NotImplementedException)
         {
-            // TODO(T2.4): NotificationService will be fully active once P4 completes T2.4
             _logger.LogDebug("NotificationService not yet implemented; skipped notification for org {OrgId}.", org.Id);
         }
 

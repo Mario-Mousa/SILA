@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.4 | Owner: P4 | Status: DONE
-// What exists: HistoryController providing chronological status audit logging and timeline views
-// What is left: none
-// Depends on:  T1.1 (StatusHistory, StatusRecordType), T2.4 (IStatusHistoryService, IOwnershipService)
-// Used by:     Brand, Factory, and Supplier organizations for audit and compliance (BR-07, BR-08)
-// How to test: Visit /History; verify historical status transitions are listed and filtered by user's organization
-// Notes:       BR-07: Strictly filters history rows so organizations only view audits for their own requests and orders
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +7,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.History;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -29,6 +20,7 @@ public class HistoryController : Controller
     private readonly IOwnershipService _ownershipService;
     private readonly IStatusHistoryService _statusHistoryService;
     private readonly ILogger<HistoryController> _logger;
+    private readonly IAppLocalizer _L;
 
     public HistoryController(
         ApplicationDbContext context,
@@ -36,7 +28,8 @@ public class HistoryController : Controller
         IOrganizationService organizationService,
         IOwnershipService ownershipService,
         IStatusHistoryService statusHistoryService,
-        ILogger<HistoryController> logger)
+        ILogger<HistoryController> logger,
+        IAppLocalizer? localizer = null)
     {
         _context = context;
         _userManager = userManager;
@@ -44,11 +37,12 @@ public class HistoryController : Controller
         _ownershipService = ownershipService;
         _statusHistoryService = statusHistoryService;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     /// <summary>
     /// Displays a comprehensive, chronological status audit log for all requests and orders accessible
-    /// to the authenticated user's organization (enforcing BR-07 and BR-08).
+    /// to the authenticated user's organization.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Index(string filter = "All", int page = 1)
@@ -69,7 +63,7 @@ public class HistoryController : Controller
         const int pageSize = 25;
         var currentPage = page > 0 ? page : 1;
 
-        // BR-07: Extract IDs of requests and orders that this organization owns or is addressee of
+        // Extract IDs of requests and orders that this organization owns or is addressee of
         var accessibleRequestIds = await _context.ManufacturingRequests
             .AsNoTracking()
             .Where(r => r.BrandOrganizationId == orgId || r.FactoryOrganizationId == orgId)
@@ -119,17 +113,26 @@ public class HistoryController : Controller
                 Url = $"/ManufacturingRequests/Details/{r.Id}"
             });
 
-        var orderDict = await _context.MaterialOrders
+        var orderRows = await _context.MaterialOrders
             .AsNoTracking()
             .Include(o => o.BuyerOrganization)
             .Include(o => o.SupplierOrganization)
             .Where(o => accessibleOrderIds.Contains(o.Id))
-            .ToDictionaryAsync(o => o.Id, o => new
+            .Select(o => new
             {
-                Title = $"Material Order #{o.Id}",
-                Counterparty = o.BuyerOrganizationId == orgId ? o.SupplierOrganization.Name : o.BuyerOrganization.Name,
-                Url = $"/Orders/Details/{o.Id}"
-            });
+                o.Id,
+                o.BuyerOrganizationId,
+                BuyerName = o.BuyerOrganization.Name,
+                SupplierName = o.SupplierOrganization.Name
+            })
+            .ToListAsync();
+
+        var orderDict = orderRows.ToDictionary(o => o.Id, o => new
+        {
+            Title = _L["Ord_OrderTitle", o.Id],
+            Counterparty = o.BuyerOrganizationId == orgId ? o.SupplierName : o.BuyerName,
+            Url = $"/Orders/Details/{o.Id}"
+        });
 
         var viewItems = rawEntries.Select(h =>
         {
@@ -182,7 +185,7 @@ public class HistoryController : Controller
     }
 
     /// <summary>
-    /// Displays detailed chronological history for a specific request or order after verifying ownership (BR-07).
+    /// Displays detailed chronological history for a specific request or order after verifying ownership.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Details(string recordType, int recordId)
@@ -195,7 +198,7 @@ public class HistoryController : Controller
 
         var isRequest = string.Equals(recordType, "Request", StringComparison.OrdinalIgnoreCase);
 
-        // BR-07: Verify record-level authorization
+        // Verify record-level authorization
         if (isRequest)
         {
             var hasAccess = await _ownershipService.CanAccessManufacturingRequestAsync(user.Id, recordId);

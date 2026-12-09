@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: ASP.NET Core Identity, cookie configuration, service DI registrations, DbSeeder trigger
-// What is left: // TODO(T2.1): Implement AccountController and login/register endpoints
-// Depends on:  T1.1 (ApplicationDbContext, ApplicationUser), T1.2 (Service interfaces & stubs)
-// Used by:     All tasks and web runtime
-// How to test: dotnet run; verify application starts, database seeds roles & Admin user, and endpoints route
-// Notes:       Configures Identity with 4 roles (Brand, Factory, Supplier, Admin); DI for all 8 domain services
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
@@ -50,8 +40,17 @@ static string? FindWebRoot(params string[] startPaths)
     return null;
 }
 
-// 1. Add MVC Controllers and Views
-builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton(sp =>
+    new SILA.Web.Services.Localization.JsonLocalizationStore(builder.Environment.ContentRootPath));
+builder.Services.AddScoped<SILA.Web.Services.Localization.IAppLocalizer, SILA.Web.Services.Localization.JsonAppLocalizer>();
+builder.Services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, SILA.Web.Services.Localization.JsonStringLocalizerFactory>();
+
+builder.Services.AddControllersWithViews()
+    .AddDataAnnotationsLocalization(options =>
+    {
+        options.DataAnnotationLocalizerProvider = (_, factory) =>
+            factory.Create(typeof(SILA.Web.Services.Localization.JsonAppLocalizer));
+    });
 
 // 2. Database Connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -60,20 +59,17 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// 3. ASP.NET Core Identity Configuration (Part 5.1, Part 6.1)
+// ASP.NET Core Identity configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // Password settings
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 6;
 
-    // User & Sign-in settings
     options.User.RequireUniqueEmail = true;
-    // Email confirmation required for live registration; set false in dev if testing without SMTP
-    options.SignIn.RequireConfirmedEmail = false; // TODO(T2.1): switch or gate by environment once SMTP is wired
+    options.SignIn.RequireConfirmedEmail = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -90,7 +86,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
-// 5. Register Services in DI Container (Part 5.4 contracts)
+// Domain services
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 builder.Services.AddScoped<IOwnershipService, OwnershipService>();
@@ -148,10 +144,25 @@ if (!usesLocalDb || !string.IsNullOrWhiteSpace(httpsPortConfigured))
     app.UseHttpsRedirection();
 }
 // Serve files directly from wwwroot in both development and published deployments.
+var formattingCultures = new[] { new System.Globalization.CultureInfo("en") };
+var uiCultures = new[]
+{
+    new System.Globalization.CultureInfo("en"),
+    new System.Globalization.CultureInfo("ar")
+};
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("en", "en"),
+    SupportedCultures = formattingCultures,
+    SupportedUICultures = uiCultures
+};
+localizationOptions.RequestCultureProviders.Clear();
+localizationOptions.RequestCultureProviders.Add(new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider());
+app.UseRequestLocalization(localizationOptions);
+
 app.UseStaticFiles();
 app.UseRouting();
 
-// Authentication must precede Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 

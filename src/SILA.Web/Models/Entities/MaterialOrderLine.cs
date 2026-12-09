@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: MaterialOrderLine entity with immutable price and name snapshots
-// What is left: // TODO(T3.2): Populate snapshots and compute LineTotal upon order submission
-// Depends on:  MaterialOrder, MaterialListing
-// Used by:     T3.2
-// How to test: Database migration creates MaterialOrderLines table with snapshot fields
-// Notes:       BR-04: Later edits to listing price/name never mutate existing order line snapshots
-// ═══════════════════════════════════════════════════════
-
 namespace SILA.Web.Models.Entities;
 
 public class MaterialOrderLine

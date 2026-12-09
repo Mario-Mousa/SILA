@@ -1,16 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.1 | Owner: P3 | Status: DONE
-// What exists: Full implementation of IMaterialListingService: CRUD, deactivation, search/filter, and concurrency
-// What is left: // TODO(T3.2): P1 connects atomic stock deduction & reservation during order confirmation
-// Depends on:  T1.1 (MaterialListing, Organization, VerificationStatus), ApplicationDbContext
-// Used by:     MaterialsController, T3.2 (MaterialOrderService)
-// How to test: 
-//   1. Call CreateListingAsync with positive price and stock -> verify listing is saved with IsActive=true.
-//   2. Call DeactivateListingAsync -> verify IsActive is set to false (soft-deactivation, BR-05).
-//   3. Call BrowseActiveListingsAsync -> verify search, category filter, and only active listings from verified suppliers return.
-// Notes:       BR-01: UnitPrice > 0, AvailableQuantity >= 0. BR-05: Referenced listings can never be hard-deleted. BR-06: Out of stock at 0.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
@@ -46,15 +33,15 @@ public class MaterialListingService : IMaterialListingService
     {
         ArgumentNullException.ThrowIfNull(listing);
 
-        // BR-01: Quantities are positive whole numbers. Unit price > 0. Available stock >= 0.
+        // Quantities are positive whole numbers. Unit price > 0. Available stock >= 0.
         if (listing.UnitPrice <= 0)
         {
-            throw new ArgumentException("Unit price must be strictly greater than zero (BR-01).", nameof(listing.UnitPrice));
+            throw new ArgumentException("Unit price must be strictly greater than zero.", nameof(listing.UnitPrice));
         }
 
         if (listing.AvailableQuantity < 0)
         {
-            throw new ArgumentException("Available quantity cannot be negative (BR-01).", nameof(listing.AvailableQuantity));
+            throw new ArgumentException("Available quantity cannot be negative.", nameof(listing.AvailableQuantity));
         }
 
         if (string.IsNullOrWhiteSpace(listing.Name))
@@ -96,7 +83,7 @@ public class MaterialListingService : IMaterialListingService
 
         if (listing.Id <= 0) return false;
 
-        // BR-01: Unit price > 0, Available stock >= 0.
+        // Unit price > 0, Available stock >= 0.
         if (listing.UnitPrice <= 0 || listing.AvailableQuantity < 0)
         {
             return false;
@@ -148,13 +135,13 @@ public class MaterialListingService : IMaterialListingService
             return false;
         }
 
-        // BR-05: A listing referenced by any order can NEVER be hard-deleted; only deactivated.
+        // A listing referenced by any order can NEVER be hard-deleted; only deactivated.
         // Deactivated listings are hidden from catalog and blocked for new orders, but old orders stay readable.
         existing.IsActive = false;
         existing.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
-        _logger.LogInformation("Deactivated MaterialListing {Id} for supplier org {OrgId} (BR-05)", id, supplierOrgId);
+        _logger.LogInformation("Deactivated MaterialListing {Id} for supplier org {OrgId}", id, supplierOrgId);
 
         return true;
     }
@@ -179,7 +166,7 @@ public class MaterialListingService : IMaterialListingService
         int page = 1,
         int pageSize = 12)
     {
-        // Public Catalog query: ONLY active listings from Verified Supplier organizations (BR-05, D-08, Part 4.1)
+        // Public Catalog query: ONLY active listings from Verified Supplier organizations
         var query = _context.MaterialListings
             .AsNoTracking()
             .Include(l => l.SupplierOrganization)

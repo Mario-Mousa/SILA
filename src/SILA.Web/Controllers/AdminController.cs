@@ -1,17 +1,8 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: AdminController for reviewing pending organizations, inspecting verification documents, and approving or rejecting accounts
-// What is left: // TODO(T2.3): Wire client-side admin view styling
-// Depends on:  T1.1 (Organization, VerificationDocument, Enums), T1.2 (Identity, Admin role, IVerificationService, IOrganizationService)
-// Used by:     Views/Admin/*, Admin workspace
-// How to test: Sign in as admin@sila.com / Admin@123456 -> visit /Admin -> review pending requests -> approve or reject with note
-// Notes:       Restricted strictly to [Authorize(Roles = "Admin")] (D-02); rejection requires a mandatory note
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SILA.Web.Models.ViewModels.Admin;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -21,15 +12,18 @@ public class AdminController : Controller
     private readonly IOrganizationService _organizationService;
     private readonly IVerificationService _verificationService;
     private readonly ILogger<AdminController> _logger;
+    private readonly IAppLocalizer _L;
 
     public AdminController(
         IOrganizationService organizationService,
         IVerificationService verificationService,
-        ILogger<AdminController> logger)
+        ILogger<AdminController> logger,
+        IAppLocalizer? localizer = null)
     {
         _organizationService = organizationService;
         _verificationService = verificationService;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -94,13 +88,13 @@ public class AdminController : Controller
         var org = await _organizationService.GetByIdAsync(model.OrganizationId);
         if (org == null)
         {
-            return NotFound("Organization not found.");
+            return NotFound(_L["Msg_OrgNotFound"]);
         }
 
         if (string.Equals(model.Action, "Approve", StringComparison.OrdinalIgnoreCase))
         {
             await _verificationService.ApproveOrganizationAsync(model.OrganizationId, model.Note);
-            TempData["SuccessMessage"] = $"Organization '{org.Name}' has been successfully verified.";
+            TempData["SuccessMessage"] = _L["Msg_AdminApproved", org.Name];
             return RedirectToAction(nameof(Index));
         }
 
@@ -108,7 +102,7 @@ public class AdminController : Controller
         {
             if (string.IsNullOrWhiteSpace(model.Note))
             {
-                ModelState.AddModelError("Decision.Note", "A feedback note is required when rejecting an organization.");
+                ModelState.AddModelError("Decision.Note", _L["Msg_AdminNoteRequired"]);
 
                 var documents = await _verificationService.GetDocumentsByOrganizationIdAsync(model.OrganizationId);
                 var reviewModel = new AdminReviewViewModel
@@ -122,11 +116,11 @@ public class AdminController : Controller
             }
 
             await _verificationService.RejectOrganizationAsync(model.OrganizationId, model.Note);
-            TempData["SuccessMessage"] = $"Organization '{org.Name}' has been marked as Rejected with the specified feedback note.";
+            TempData["SuccessMessage"] = _L["Msg_AdminRejected", org.Name];
             return RedirectToAction(nameof(Index));
         }
 
-        return BadRequest("Unknown verification action.");
+        return BadRequest(_L["Msg_UnknownAction"]);
     }
 }
 

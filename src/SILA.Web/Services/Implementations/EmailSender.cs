@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.1 | Owner: P1 | Status: DONE
-// What exists: SMTP email sender for account verification confirmation links
-// What is left: none
-// Depends on:  IEmailSender interface, IConfiguration (user-secrets / appsettings)
-// Used by:     AccountController
-// How to test: Set Smtp:* secrets or observe console log fallback in Development; register new account -> email sent
-// Notes:       Email is strictly for account verification (D-04). If Smtp:Host is unconfigured, logs link safely in dev
-// ═══════════════════════════════════════════════════════
-
 using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Configuration;

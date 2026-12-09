@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.3 | Owner: P2 | Status: DONE
-// What exists: Manufacturing Request creation, offer rounds, strict lifecycle transitions, audit and notification calls.
-// What is left: // TODO(T4.1): Add transition, ownership, and round-history service tests.
-// Depends on:  T1.1 (entities/enums), T2.4 (ownership, status history, notifications).
-// Used by:     ManufacturingRequestsController, T3.4 dashboards and request views.
-// How to test: Build the web project; exercise each allowed/denied transition against a migrated database.
-// Notes:       Manufacturing Requests never read or change Material Order stock.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;

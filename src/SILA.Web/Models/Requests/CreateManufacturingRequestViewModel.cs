@@ -24,7 +24,7 @@ public class CreateManufacturingRequestViewModel
     [Range(1, 1000000)]
     public int Quantity { get; set; }
 
-    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
+    [Range(typeof(decimal), "0.01", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     [Display(Name = "Target price per unit (EGP)")]
     public decimal InitialOfferPrice { get; set; }
 

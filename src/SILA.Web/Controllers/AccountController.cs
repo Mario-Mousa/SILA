@@ -1,14 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.1 | Owner: P1 | Status: DONE
-// What exists: Full AccountController handling registration, atomic user+organization creation, SMTP email confirmation, login with email-check, logout, and role redirection
-// What is left: // TODO(T2.2): Connect verification document upload after registration
-//               // TODO(T2.3): Wire public role selection buttons to registration view
-// Depends on:  T1.1 (ApplicationUser, Organization, Enums), T1.2 (Identity, Roles, IEmailSender)
-// Used by:     Views/Account/*, Application authentication pipeline
-// How to test: Register Brand/Factory/Supplier -> verify atomic Organization creation -> confirm via email link -> login redirects to role Dashboard
-// Notes:       Enforces atomic transaction on user + organization; blocks Admin public sign-up (D-02); enforces email verification before login (D-04)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +7,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.Account;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -28,19 +18,22 @@ public class AccountController : Controller
     private readonly ApplicationDbContext _context;
     private readonly IEmailSender _emailSender;
     private readonly ILogger<AccountController> _logger;
+    private readonly IAppLocalizer _L;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         ApplicationDbContext context,
         IEmailSender emailSender,
-        ILogger<AccountController> logger)
+        ILogger<AccountController> logger,
+        IAppLocalizer? localizer = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _context = context;
         _emailSender = emailSender;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -75,22 +68,20 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // D-02: Public registration is strictly for Brand, Factory, or Supplier
         if (!Enum.IsDefined(typeof(OrganizationType), model.Role))
         {
-            ModelState.AddModelError(nameof(model.Role), "Please select a valid organization role.");
+            ModelState.AddModelError(nameof(model.Role), _L["Msg_RoleInvalid"]);
             return View(model);
         }
 
-        // Check if email already registered
         var existingUser = await _userManager.FindByEmailAsync(model.Email);
         if (existingUser != null)
         {
-            ModelState.AddModelError(nameof(model.Email), "An account with this email address already exists.");
+            ModelState.AddModelError(nameof(model.Email), _L["Msg_EmailExists"]);
             return View(model);
         }
 
-        // Execute atomic creation of ApplicationUser and Organization within a single transaction (BR-11)
+        // Atomic creation of user and organization in a single transaction
         await using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
@@ -148,7 +139,7 @@ public class AccountController : Controller
             _logger.LogInformation("New user {Email} registered as {Role} with organization {OrgName} (ID: {OrgId})",
                 user.Email, roleName, organization.Name, organization.Id);
 
-            // Generate email confirmation token and send email (D-04)
+            // Generate email confirmation token and send email
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var callbackUrl = Url.Action(
                 action: nameof(ConfirmEmail),
@@ -179,7 +170,7 @@ public class AccountController : Controller
         {
             await transaction.RollbackAsync();
             _logger.LogError(ex, "Failed to complete atomic registration for {Email}", model.Email);
-            ModelState.AddModelError(string.Empty, "An unexpected error occurred while creating your account. Please try again.");
+            ModelState.AddModelError(string.Empty, _L["Msg_RegUnexpected"]);
             return View(model);
         }
     }
@@ -203,7 +194,7 @@ public class AccountController : Controller
         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
         {
             ViewBag.IsSuccess = false;
-            ViewBag.Message = "Invalid email confirmation link or expired token.";
+            ViewBag.Message = _L["Msg_InvalidConfirmLink"];
             return View();
         }
 
@@ -211,14 +202,14 @@ public class AccountController : Controller
         if (user == null)
         {
             ViewBag.IsSuccess = false;
-            ViewBag.Message = "User account not found.";
+            ViewBag.Message = _L["Msg_UserNotFound"];
             return View();
         }
 
         if (user.EmailConfirmed)
         {
             ViewBag.IsSuccess = true;
-            ViewBag.Message = "Your email has already been confirmed. You can now sign in.";
+            ViewBag.Message = _L["Msg_AlreadyConfirmed"];
             return View();
         }
 
@@ -227,14 +218,14 @@ public class AccountController : Controller
         {
             _logger.LogInformation("Email confirmed successfully for user {Email}", user.Email);
             ViewBag.IsSuccess = true;
-            ViewBag.Message = "Your email address has been confirmed successfully! You can now sign in to your SILA account.";
+            ViewBag.Message = _L["Msg_ConfirmSuccess"];
         }
         else
         {
             _logger.LogWarning("Email confirmation failed for user {Email}: {Errors}",
                 user.Email, string.Join(", ", result.Errors.Select(e => e.Description)));
             ViewBag.IsSuccess = false;
-            ViewBag.Message = "Email confirmation failed. The link may have expired or is invalid.";
+            ViewBag.Message = _L["Msg_ConfirmInvalid"];
         }
 
         return View();
@@ -267,7 +258,7 @@ public class AccountController : Controller
 
         if (user.EmailConfirmed)
         {
-            TempData["InfoMessage"] = "This account email has already been confirmed. Please sign in.";
+            TempData["InfoMessage"] = _L["Msg_InfoAlreadyConfirmed"];
             return RedirectToAction(nameof(Login));
         }
 
@@ -333,28 +324,25 @@ public class AccountController : Controller
         var user = await _userManager.FindByEmailAsync(normalizedEmail);
         if (user == null || !await _userManager.CheckPasswordAsync(user, model.Password))
         {
-            ModelState.AddModelError(string.Empty, "Invalid email address or password.");
+            ModelState.AddModelError(string.Empty, _L["Msg_InvalidCreds"]);
             return View(model);
         }
 
-        // Enforce email verification (D-04, T2.1 acceptance criteria)
         if (!user.EmailConfirmed)
         {
-            ModelState.AddModelError(string.Empty, "Your email address has not been confirmed yet. Please check your inbox or resend the confirmation email.");
+            ModelState.AddModelError(string.Empty, _L["Msg_UnconfirmedEmailLogin"]);
             ViewBag.UnconfirmedEmail = user.Email;
             ViewBag.ShowResendConfirmation = true;
             return View(model);
         }
 
-        // Sign in user
         await _signInManager.SignInAsync(user, isPersistent: model.RememberMe);
         _logger.LogInformation("User {Email} logged in successfully", user.Email);
 
-        // Display clear unverified account notice for new/unverified organizations (T2.1 requirement, Part 4.1)
         var org = await _context.Organizations.FirstOrDefaultAsync(o => o.OwnerUserId == user.Id);
         if (org != null && org.VerificationStatus == VerificationStatus.Unverified)
         {
-            TempData["UnverifiedNotice"] = "Notice: Your account is currently Unverified. You can browse and manage your profile, but transactions (Orders, Requests, Listings) require Admin verification.";
+            TempData["UnverifiedNotice"] = _L["Msg_UnverifiedNoticeBanner"];
         }
 
         return await RedirectToRoleHomeAsync(user, returnUrl);

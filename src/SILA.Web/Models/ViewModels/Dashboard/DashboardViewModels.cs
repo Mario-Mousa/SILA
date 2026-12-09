@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.4 | Owner: P4 | Status: DONE
-// What exists: ViewModels for live role dashboards and the unified Sent/Received hub
-// What is left: none
-// Depends on:  T1.1 (Organization, ManufacturingRequest, MaterialOrder, Enums)
-// Used by:     DashboardController, Views/Dashboard/*
-// How to test: Visit /Dashboard and /Requests as Brand, Factory, or Supplier; verify live metrics and tabs
-// Notes:       Part 7.1: ViewModels used exclusively for views, never raw entities
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 
 namespace SILA.Web.Models.ViewModels.Dashboard;

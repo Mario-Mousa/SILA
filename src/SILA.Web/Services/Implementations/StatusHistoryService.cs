@@ -1,16 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: Implemented StatusHistoryService ensuring immutable, append-only status transition logging (BR-08)
-// What is left: // TODO(T3.2): Invoke LogHistoryAsync on all MaterialOrder status changes (Confirm, Reject, Dispatch, Deliver, Cancel)
-//               // TODO(T3.3): Invoke LogHistoryAsync on all ManufacturingRequest status changes (CounterOffer, Accept, Reject, Revise, Cancel)
-//               // TODO(T3.4): Consume GetHistoryAsync in Request and Order detail views
-// Depends on:  T1.1 (StatusHistory entity, StatusRecordType enum), T1.2 (IStatusHistoryService)
-// Used by:     T2.4, T3.2, T3.3, T3.4
-// How to test: Log transitions; verify chronologically ordered retrieval; verify absence of update/delete operations
-// Notes:       BR-08: Every transition in requests and orders records previous/new status, actor, timestamp, note.
-//              Rows are append-only and cannot be updated or deleted.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
@@ -20,7 +7,7 @@ using SILA.Web.Services.Interfaces;
 namespace SILA.Web.Services.Implementations;
 
 /// <summary>
-/// Service implementation for recording and querying immutable audit trails of status transitions (BR-08).
+/// Service implementation for recording and querying immutable audit trails of status transitions.
 /// Enforces an append-only architecture: historical entries can never be modified or deleted.
 /// </summary>
 public class StatusHistoryService : IStatusHistoryService

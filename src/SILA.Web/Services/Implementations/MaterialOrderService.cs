@@ -1,17 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.2 | Owner: P1 | Status: DONE
-// What exists: Implemented MaterialOrderService with single-supplier validation, line snapshots, atomic stock deduction, and strict state transitions
-// What is left: // TODO(T3.4): Wire order listings into unified Sent/Received tabs and performance dashboards
-// Depends on:  T1.1 (MaterialOrder, MaterialOrderLine, StockMovement, MaterialListing), T1.2 (IMaterialOrderService), T2.4 (IStatusHistoryService, INotificationService)
-// Used by:     OrdersController, Views/Orders/*
-// How to test: Place order with positive quantities -> verify snapshots and pending status;
-//              Confirm order -> verify atomic stock deduction, StockMovement rows, and RowVersion concurrency;
-//              Verify 15 + 15 against 20 stock test case (exactly one succeeds);
-//              Reject with reason -> verify status history and notification.
-// Notes:       BR-01 (positive qty/stock >= 0), BR-02 (single supplier partition), BR-03 (atomic stock deduction in transaction),
-//              BR-04 (immutable line snapshots), BR-08 (immutable audit history), BR-09 (stock movements), BR-10 (notifications), BR-11 (rollback on failure)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
@@ -77,10 +63,10 @@ public class MaterialOrderService : IMaterialOrderService
             throw new ArgumentException("An order must contain at least one material listing.", nameof(items));
         }
 
-        // BR-01: Quantities are positive whole numbers
+        // Quantities are positive whole numbers
         if (itemList.Any(i => i.Quantity <= 0))
         {
-            throw new ArgumentException("All item quantities must be positive integers greater than zero (BR-01).", nameof(items));
+            throw new ArgumentException("All item quantities must be positive integers greater than zero.", nameof(items));
         }
 
         var listingIds = itemList.Select(i => i.ListingId).ToList();
@@ -94,16 +80,16 @@ public class MaterialOrderService : IMaterialOrderService
             throw new InvalidOperationException("One or more selected material listings could not be found.");
         }
 
-        // BR-02: An order contains lines from one Supplier only
+        // An order contains lines from one Supplier only
         if (listings.Any(l => l.SupplierOrganizationId != supplierOrgId))
         {
-            throw new InvalidOperationException("Orders may contain materials from one supplier only (BR-02).");
+            throw new InvalidOperationException("Orders may contain materials from one supplier only.");
         }
 
-        // BR-05: Deactivated listings are blocked for new orders
+        // Deactivated listings are blocked for new orders
         if (listings.Any(l => !l.IsActive))
         {
-            throw new InvalidOperationException("One or more selected listings are deactivated and cannot be ordered (BR-05).");
+            throw new InvalidOperationException("One or more selected listings are deactivated and cannot be ordered.");
         }
 
         // Validate stock availability and unit price
@@ -111,10 +97,10 @@ public class MaterialOrderService : IMaterialOrderService
         {
             var listing = listings.First(l => l.Id == item.ListingId);
 
-            // BR-06: Out of stock indicator at 0
+            // Out of stock indicator at 0
             if (listing.AvailableQuantity <= 0)
             {
-                throw new InvalidOperationException($"Material '{listing.Name}' is currently out of stock and cannot be ordered (BR-06).");
+                throw new InvalidOperationException($"Material '{listing.Name}' is currently out of stock and cannot be ordered.");
             }
 
             if (item.Quantity > listing.AvailableQuantity)
@@ -122,14 +108,14 @@ public class MaterialOrderService : IMaterialOrderService
                 throw new InvalidOperationException($"Requested quantity ({item.Quantity}) for '{listing.Name}' exceeds available stock ({listing.AvailableQuantity} {listing.Unit}).");
             }
 
-            // BR-01: Unit price > 0
+            // Unit price > 0
             if (listing.UnitPrice <= 0)
             {
-                throw new InvalidOperationException($"Material listing '{listing.Name}' has an invalid unit price (BR-01).");
+                throw new InvalidOperationException($"Material listing '{listing.Name}' has an invalid unit price.");
             }
         }
 
-        // BR-04: Each order line stores an immutable snapshot of name, unit, and unit price
+        // Each order line stores an immutable snapshot of name, unit, and unit price
         var orderLines = new List<MaterialOrderLine>();
         decimal totalAmount = 0m;
 
@@ -164,7 +150,7 @@ public class MaterialOrderService : IMaterialOrderService
         _context.MaterialOrders.Add(order);
         await _context.SaveChangesAsync();
 
-        // Audit Trail: Log initial status transition (BR-08)
+        // Audit Trail: Log initial status transition
         var buyerOrg = await _context.Organizations.AsNoTracking().FirstOrDefaultAsync(o => o.Id == buyerOrgId);
         if (buyerOrg != null && !string.IsNullOrWhiteSpace(buyerOrg.OwnerUserId))
         {
@@ -177,7 +163,7 @@ public class MaterialOrderService : IMaterialOrderService
                 "Order created and submitted for supplier review.");
         }
 
-        // In-App Notification: Notify Supplier of incoming order (BR-10)
+        // In-App Notification: Notify Supplier of incoming order
         var supplierOrg = await _context.Organizations.AsNoTracking().FirstOrDefaultAsync(o => o.Id == supplierOrgId);
         if (supplierOrg != null && !string.IsNullOrWhiteSpace(supplierOrg.OwnerUserId))
         {
@@ -261,7 +247,7 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // BR-03: Stock check + stock deduction + status change on confirmation happen in ONE database transaction.
+        // Stock check + stock deduction + status change on confirmation happen in ONE database transaction.
         // Handled via ExecutionStrategy to support resilient retry policies.
         var strategy = _context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
@@ -280,7 +266,7 @@ public class MaterialOrderService : IMaterialOrderService
                     return false;
                 }
 
-                // BR-11: Strict state machine transition: must be PendingReview
+                // Strict state machine transition: must be PendingReview
                 if (order.Status != MaterialOrderStatus.PendingReview)
                 {
                     await transaction.RollbackAsync();
@@ -294,7 +280,7 @@ public class MaterialOrderService : IMaterialOrderService
                     .Where(l => listingIds.Contains(l.Id))
                     .ToDictionaryAsync(l => l.Id);
 
-                // Step 1: Re-verify stock for EVERY line at the exact moment of confirmation (BR-03)
+                // Step 1: Re-verify stock for EVERY line at the exact moment of confirmation
                 foreach (var line in order.Lines)
                 {
                     if (!listings.TryGetValue(line.MaterialListingId, out var listing))
@@ -311,7 +297,7 @@ public class MaterialOrderService : IMaterialOrderService
                     }
                 }
 
-                // Step 2: Deduct quantity and record StockMovement rows (BR-01, BR-09)
+                // Step 2: Deduct quantity and record StockMovement rows
                 foreach (var line in order.Lines)
                 {
                     var listing = listings[line.MaterialListingId];
@@ -344,7 +330,7 @@ public class MaterialOrderService : IMaterialOrderService
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // Step 4: Post-commit audit trail & notification (BR-08, BR-10)
+                // Step 4: Post-commit audit trail & notification
                 await _statusHistoryService.LogHistoryAsync(
                     StatusRecordType.Order,
                     order.Id,
@@ -388,7 +374,6 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // Part 4.4 & Requirements: Mandatory rejection reason note
         if (string.IsNullOrWhiteSpace(reason))
         {
             return false;
@@ -404,7 +389,6 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // Part 4.4: Only PendingReview can transition to Rejected
         if (order.Status != MaterialOrderStatus.PendingReview)
         {
             return false;
@@ -417,7 +401,7 @@ public class MaterialOrderService : IMaterialOrderService
 
         await _context.SaveChangesAsync();
 
-        // BR-08: Log StatusHistory
+        // Log StatusHistory
         await _statusHistoryService.LogHistoryAsync(
             StatusRecordType.Order,
             order.Id,
@@ -426,7 +410,7 @@ public class MaterialOrderService : IMaterialOrderService
             actorUserId,
             $"Rejection reason: {reason.Trim()}");
 
-        // BR-10: Notify Buyer
+        // Notify Buyer
         var buyerUserId = order.BuyerOrganization?.OwnerUserId
             ?? await _context.Organizations.Where(o => o.Id == order.BuyerOrganizationId).Select(o => o.OwnerUserId).FirstOrDefaultAsync();
 
@@ -460,7 +444,6 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // Part 4.4: Only Confirmed can transition to Dispatched
         if (order.Status != MaterialOrderStatus.Confirmed)
         {
             return false;
@@ -472,7 +455,7 @@ public class MaterialOrderService : IMaterialOrderService
 
         await _context.SaveChangesAsync();
 
-        // BR-08: Log StatusHistory
+        // Log StatusHistory
         await _statusHistoryService.LogHistoryAsync(
             StatusRecordType.Order,
             order.Id,
@@ -481,7 +464,7 @@ public class MaterialOrderService : IMaterialOrderService
             actorUserId,
             "Order marked as dispatched by supplier.");
 
-        // BR-10: Notify Buyer
+        // Notify Buyer
         var buyerUserId = order.BuyerOrganization?.OwnerUserId
             ?? await _context.Organizations.Where(o => o.Id == order.BuyerOrganizationId).Select(o => o.OwnerUserId).FirstOrDefaultAsync();
 
@@ -515,7 +498,6 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // Part 4.4: Only Dispatched can transition to Delivered
         if (order.Status != MaterialOrderStatus.Dispatched)
         {
             return false;
@@ -527,7 +509,7 @@ public class MaterialOrderService : IMaterialOrderService
 
         await _context.SaveChangesAsync();
 
-        // BR-08: Log StatusHistory
+        // Log StatusHistory
         await _statusHistoryService.LogHistoryAsync(
             StatusRecordType.Order,
             order.Id,
@@ -536,7 +518,7 @@ public class MaterialOrderService : IMaterialOrderService
             actorUserId,
             "Order marked as delivered by supplier.");
 
-        // BR-10: Notify Buyer
+        // Notify Buyer
         var buyerUserId = order.BuyerOrganization?.OwnerUserId
             ?? await _context.Organizations.Where(o => o.Id == order.BuyerOrganizationId).Select(o => o.OwnerUserId).FirstOrDefaultAsync();
 
@@ -570,7 +552,7 @@ public class MaterialOrderService : IMaterialOrderService
             return false;
         }
 
-        // Part 4.4: Buyer can cancel ONLY while PendingReview. Confirmed orders cannot be cancelled.
+        // Buyer can cancel only while the order is PendingReview. Confirmed orders cannot be cancelled.
         if (order.Status != MaterialOrderStatus.PendingReview)
         {
             return false;
@@ -582,7 +564,7 @@ public class MaterialOrderService : IMaterialOrderService
 
         await _context.SaveChangesAsync();
 
-        // BR-08: Log StatusHistory
+        // Log StatusHistory
         await _statusHistoryService.LogHistoryAsync(
             StatusRecordType.Order,
             order.Id,
@@ -591,7 +573,7 @@ public class MaterialOrderService : IMaterialOrderService
             actorUserId,
             "Order cancelled by buyer while pending review.");
 
-        // BR-10: Notify Supplier
+        // Notify Supplier
         var supplierUserId = order.SupplierOrganization?.OwnerUserId
             ?? await _context.Organizations.Where(o => o.Id == order.SupplierOrganizationId).Select(o => o.OwnerUserId).FirstOrDefaultAsync();
 

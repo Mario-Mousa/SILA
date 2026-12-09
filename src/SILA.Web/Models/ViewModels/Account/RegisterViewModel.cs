@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.1 | Owner: P1 | Status: DONE
-// What exists: Registration ViewModel capturing user credentials and organization profile for the 3 business roles
-// What is left: // TODO(T2.2): connect verification-document upload after registration
-// Depends on:  T1.1 (OrganizationType enum)
-// Used by:     AccountController, Views/Account/Register.cshtml
-// How to test: Model validation in AccountController.Register POST
-// Notes:       Admin role is strictly excluded; only Brand, Factory, and Supplier can register
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 using SILA.Web.Models.Enums;
 

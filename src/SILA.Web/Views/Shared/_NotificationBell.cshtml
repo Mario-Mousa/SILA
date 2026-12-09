@@ -1,14 +1,4 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T2.4 | Owner: P4 | Status: DONE
-   What exists: Notification bell badge partial dynamically displaying unread count from /Notifications/UnreadCount
-   What is left: none
-   Depends on:  T2.4 (NotificationsController.UnreadCount, NotificationService)
-   Used by:     Views/Shared/_Layout.cshtml
-   How to test: When logged in, receive a notification; verify the badge displays the unread number
-   Notes:       Lightweight client-side fetch updates count asynchronously without full-page reloads
-   ═══════════════════════════════════════════════════════ *@
-
-<span id="sila-unread-badge" class="badge rounded-pill bg-danger ms-1 d-none" aria-label="Unread notifications count">0</span>
+<span id="sila-unread-badge" class="badge rounded-pill bg-danger ms-1 d-none" aria-label="@L["Notif_UnreadAria"]">0</span>
 
 <script>
     (function () {

@@ -1,7 +1,7 @@
 @using SILA.Web.Models.Enums
 @{
-    ViewData["Title"] = "Account Verification Notice";
-    var orgName = ViewBag.OrganizationName as string ?? "Your Organization";
+    ViewData["Title"] = L["Auth_UnverifiedTitle"];
+    var orgName = ViewBag.OrganizationName as string ?? L["Role_Business"];
     var role = ViewBag.Role as string ?? "Business";
     var status = (VerificationStatus)(ViewBag.VerificationStatus ?? VerificationStatus.Unverified);
     var note = ViewBag.VerificationNote as string;
@@ -22,29 +22,28 @@
                 <partial name="_StatusBadge" model="status" />
             </div>
 
-            <h1 class="h3 fw-bold mb-2" style="color: var(--sila-forest);">@orgName is @status</h1>
-            <p class="text-muted mb-4">Role: <strong>@role</strong> · Egyptian Fashion B2B Network</p>
+            <h1 class="h3 fw-bold mb-2" style="color: var(--sila-forest);">@L["Auth_OrgIsStatus", orgName, L.Status(status)]</h1>
+            <p class="text-muted mb-4">@L["Auth_RoleLine", L.Role(role)]</p>
 
             <div class="alert alert-light border text-start p-3 mb-4" style="background-color: var(--sila-sand); border-color: var(--sila-line) !important;">
-                <h6 class="fw-bold mb-2">Account Capabilities & Restrictions (Part 4.1):</h6>
+                <h6 class="fw-bold mb-2">@L["Auth_CapabilitiesTitle"]</h6>
                 <ul class="mb-3 ps-3 small text-muted">
-                    <li><strong class="text-success">Allowed:</strong> You can browse verified factories and fabric suppliers, view product listings, and edit your organization profile.</li>
-                    <li><strong class="text-danger">Gated until Verified:</strong> You cannot submit Manufacturing Requests, place Material Orders, or publish catalog listings.</li>
+                    <li><strong class="text-success">@L["Auth_AllowedLabel"]</strong> @L["Auth_AllowedDesc"]</li>
+                    <li><strong class="text-danger">@L["Auth_GatedLabel"]</strong> @L["Auth_GatedDesc"]</li>
                 </ul>
 
                 @if (!string.IsNullOrWhiteSpace(note))
                 {
                     <div class="p-2 border rounded bg-white small text-danger mt-2">
-                        <strong>Admin Feedback:</strong> @note
+                        <strong>@L["Auth_AdminFeedback"]</strong> @note
                     </div>
                 }
             </div>
 
             <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                <a asp-controller="Profile" asp-action="Index" class="btn btn-primary">Complete Profile & Upload Verification</a>
-                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">Continue to Dashboard</a>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-primary">@L["Auth_CompleteProfileBtn"]</a>
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">@L["Auth_ContinueDashboard"]</a>
             </div>
         </div>
     </div>
 </div>
-

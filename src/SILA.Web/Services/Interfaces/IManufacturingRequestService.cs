@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for Manufacturing Request workflow and negotiation rounds
-// What is left: // TODO(T3.3): Implement ManufacturingRequestService with negotiation state machine and offer rounds
-// Depends on:  T1.1 (ManufacturingRequest, RequestOffer, ManufacturingRequestStatus), T2.4 (StatusHistory, Notifications)
-// Used by:     T3.3, ManufacturingRequestsController
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       Part 4.3: Strict transition state machine; offers recorded in RequestOffer entity
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 
@@ -19,7 +9,7 @@ namespace SILA.Web.Services.Interfaces;
 public interface IManufacturingRequestService
 {
     /// <summary>
-    /// Submits a new manufacturing request targeted to a single verified factory (D-01).
+    /// Submits a new manufacturing request targeted to a single verified factory.
     /// </summary>
     Task<ManufacturingRequest> CreateRequestAsync(
         int brandOrgId,
@@ -69,7 +59,7 @@ public interface IManufacturingRequestService
     Task<bool> ReviseOfferAsync(int requestId, int brandOrgId, string actorUserId, decimal revisedPrice, string note);
 
     /// <summary>
-    /// Cancels a pending or counter-offered request by the submitting brand (D-06).
+    /// Cancels a pending or counter-offered request by the submitting brand.
     /// </summary>
     Task<bool> CancelRequestAsync(int requestId, int brandOrgId, string actorUserId);
 

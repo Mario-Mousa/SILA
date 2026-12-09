@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.4 | Owner: P4 | Status: DONE
-// What exists: ViewModels for Status History audit log view and chronological transition tracking
-// What is left: none
-// Depends on:  T1.1 (StatusHistory, StatusRecordType), T2.4 (IStatusHistoryService)
-// Used by:     HistoryController, Views/History/*
-// How to test: Visit /History; verify chronological entries, actor names, transitions, and notes
-// Notes:       BR-08: Immutable audit trails; ViewModels snapshot historic data for view presentation
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Models.ViewModels.History;

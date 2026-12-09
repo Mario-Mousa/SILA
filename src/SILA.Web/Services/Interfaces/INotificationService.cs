@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for in-app user notifications (BR-10)
-// What is left: // TODO(T2.4): Implement NotificationService for real-time in-app alerts and count badge
-// Depends on:  T1.1 (Notification entity, ApplicationUser)
-// Used by:     T2.2, T2.4, T3.2, T3.3, T3.4
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       Email is only for account verification; all business events trigger in-app notifications
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 
 namespace SILA.Web.Services.Interfaces;

@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.2 | Owner: P1 | Status: DONE
-// What exists: ViewModels for Material Order details, snapshots, status audit trail, and actions
-// What is left: // TODO(T3.4): Integrate into unified status history timeline component
-// Depends on:  T1.1 (MaterialOrder, MaterialOrderLine, StatusHistory), T1.2 (IStatusHistoryService)
-// Used by:     OrdersController.Details, Views/Orders/Details.cshtml
-// How to test: Navigate to /Orders/Details/{id} as Buyer or Supplier; verify appropriate action buttons and history
-// Notes:       Enforces state machine transitions (Part 4.4) and record-level authorization (BR-07)
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
@@ -35,7 +25,7 @@ public class OrderRejectViewModel
 {
     public int OrderId { get; set; }
 
-    [Required(ErrorMessage = "Rejection reason is required (Part 4.4).")]
+    [Required(ErrorMessage = "Rejection reason is required.")]
     [MaxLength(500, ErrorMessage = "Rejection reason cannot exceed 500 characters.")]
     [Display(Name = "Reason for Rejection")]
     public string Reason { get; set; } = string.Empty;

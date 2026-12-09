@@ -1,17 +1,7 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for central record-level ownership and authorization checks (BR-07)
-// What is left: // TODO(T2.4): Implement OwnershipService verifying user's organization against record owners/addressees
-// Depends on:  T1.1 (ApplicationUser, Organization, ManufacturingRequest, MaterialOrder, MaterialListing)
-// Used by:     All controllers and workflow services for record-level security
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       Enforces BR-07: users can only view or modify records belonging to their own organization
-// ═══════════════════════════════════════════════════════
-
 namespace SILA.Web.Services.Interfaces;
 
 /// <summary>
-/// Service contract for enforcing record-level authorization and ownership validation (BR-07).
+/// Service contract for enforcing record-level authorization and ownership validation.
 /// </summary>
 public interface IOwnershipService
 {

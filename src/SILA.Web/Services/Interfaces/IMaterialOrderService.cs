@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for Material Order workflow and atomic stock management
-// What is left: // TODO(T3.2): Implement MaterialOrderService with single-supplier check, snapshots, and atomic confirmation
-// Depends on:  T1.1 (MaterialOrder, MaterialOrderLine, MaterialOrderStatus, StockMovement), T2.4 (StatusHistory, Notifications)
-// Used by:     T3.2, OrdersController
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       BR-02: Single supplier per order. BR-03: Atomic stock check/deduction on confirmation. BR-04: Line snapshots
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 
@@ -19,7 +9,7 @@ namespace SILA.Web.Services.Interfaces;
 public interface IMaterialOrderService
 {
     /// <summary>
-    /// Creates a new Material Order with snapshots of listing name, unit, and price (BR-02, BR-04).
+    /// Creates a new Material Order with snapshots of listing name, unit, and price.
     /// </summary>
     Task<MaterialOrder> CreateOrderAsync(
         int buyerOrgId,
@@ -42,7 +32,7 @@ public interface IMaterialOrderService
     Task<IEnumerable<MaterialOrder>> GetOrdersBySupplierAsync(int supplierOrgId, MaterialOrderStatus? status = null);
 
     /// <summary>
-    /// Atomically confirms the order, checks stock availability, deducts inventory, records StockMovement, and logs status change (BR-03).
+    /// Atomically confirms the order, checks stock availability, deducts inventory, records StockMovement, and logs status change.
     /// </summary>
     Task<bool> ConfirmOrderAsync(int orderId, int supplierOrgId, string actorUserId);
 
@@ -62,7 +52,7 @@ public interface IMaterialOrderService
     Task<bool> DeliverOrderAsync(int orderId, int supplierOrgId, string actorUserId);
 
     /// <summary>
-    /// Cancels a pending order by the buyer organization (D-06).
+    /// Cancels a pending order by the buyer organization.
     /// </summary>
     Task<bool> CancelOrderAsync(int orderId, int buyerOrgId, string actorUserId);
 }

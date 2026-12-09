@@ -8,6 +8,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.Requests;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -16,11 +17,16 @@ public class RequestsController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly IManufacturingRequestService _requestService;
+    private readonly IAppLocalizer _L;
 
-    public RequestsController(ApplicationDbContext context, IManufacturingRequestService requestService)
+    public RequestsController(
+        ApplicationDbContext context,
+        IManufacturingRequestService requestService,
+        IAppLocalizer? localizer = null)
     {
         _context = context;
         _requestService = requestService;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     [HttpGet]
@@ -78,12 +84,12 @@ public class RequestsController : Controller
                 model.InitialOfferPrice,
                 notes: model.Notes,
                 actorUserId: User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty);
-            TempData["Notice"] = "Manufacturing request sent to the selected factory.";
+            TempData["Notice"] = _L["Msg_ReqSent"];
             return RedirectToAction(nameof(Details), new { id = request.Id });
         }
         catch (InvalidOperationException)
         {
-            ModelState.AddModelError(nameof(model.FactoryOrganizationId), "Choose a verified factory from the list.");
+            ModelState.AddModelError(nameof(model.FactoryOrganizationId), _L["Msg_ChooseFactory"]);
             await PopulateFactoriesAsync(model);
             return View(model);
         }
@@ -112,12 +118,12 @@ public class RequestsController : Controller
         if (factory is null)
             return Forbid();
         if (!ModelState.IsValid)
-            return RedirectWithError(model.RequestId, "Enter a valid positive unit price.");
+            return RedirectWithError(model.RequestId, _L["Msg_PositivePrice"]);
 
         var result = await _requestService.CounterOfferAsync(model.RequestId, factory.Id,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, model.Price, model.Note ?? string.Empty);
-        return result ? RedirectWithNotice(model.RequestId, "Counter-offer sent to the brand.")
-            : RedirectWithError(model.RequestId, "This request is no longer awaiting a factory response.");
+        return result ? RedirectWithNotice(model.RequestId, _L["Msg_CounterSent"])
+            : RedirectWithError(model.RequestId, _L["Msg_NotAwaitingFactory"]);
     }
 
     [Authorize(Roles = "Brand")]
@@ -129,12 +135,12 @@ public class RequestsController : Controller
         if (brand is null)
             return Forbid();
         if (!ModelState.IsValid)
-            return RedirectWithError(model.RequestId, "Enter a valid positive unit price.");
+            return RedirectWithError(model.RequestId, _L["Msg_PositivePrice"]);
 
         var result = await _requestService.ReviseOfferAsync(model.RequestId, brand.Id,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, model.Price, model.Note ?? string.Empty);
-        return result ? RedirectWithNotice(model.RequestId, "Revised offer sent to the factory.")
-            : RedirectWithError(model.RequestId, "This request is no longer awaiting your response.");
+        return result ? RedirectWithNotice(model.RequestId, _L["Msg_RevisedSent"])
+            : RedirectWithError(model.RequestId, _L["Msg_NotAwaitingBrand"]);
     }
 
     [HttpPost]
@@ -146,8 +152,8 @@ public class RequestsController : Controller
             return Forbid();
         var accepted = await _requestService.AcceptRequestAsync(id, organization.Id,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, note);
-        return accepted ? RedirectWithNotice(id, "Offer accepted.")
-            : RedirectWithError(id, "This offer is no longer available to accept.");
+        return accepted ? RedirectWithNotice(id, _L["Msg_OfferAccepted"])
+            : RedirectWithError(id, _L["Msg_OfferNoLongerAvailable"]);
     }
 
     [HttpPost]
@@ -159,8 +165,8 @@ public class RequestsController : Controller
             return Forbid();
         var rejected = await _requestService.RejectRequestAsync(id, organization.Id,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, note);
-        return rejected ? RedirectWithNotice(id, "Offer declined.")
-            : RedirectWithError(id, "This offer is no longer available to decline.");
+        return rejected ? RedirectWithNotice(id, _L["Msg_OfferDeclined"])
+            : RedirectWithError(id, _L["Msg_DeclineNoLongerAvailable"]);
     }
 
     [Authorize(Roles = "Brand")]
@@ -173,8 +179,8 @@ public class RequestsController : Controller
             return Forbid();
         var cancelled = await _requestService.CancelRequestAsync(id, brand.Id,
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty);
-        return cancelled ? RedirectWithNotice(id, "Request cancelled.")
-            : RedirectWithError(id, "Only open requests can be cancelled.");
+        return cancelled ? RedirectWithNotice(id, _L["Msg_ReqCancelled"])
+            : RedirectWithError(id, _L["Msg_OnlyOpenCancel"]);
     }
 
     private async Task<Organization?> GetCurrentOrganizationAsync(OrganizationType? type = null)

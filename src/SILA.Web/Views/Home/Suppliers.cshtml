@@ -1,83 +1,70 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T2.3 | Owner: P3 | Status: DONE
-   What exists: Public directory of Verified Raw Material Suppliers with keyword search, city filter, and pagination
-   What is left: // TODO(T3.1): Link verified supplier cards directly to their public material catalog listings
-   Depends on:  T1.1 (Organization, VerificationStatus), T2.2 (IOrganizationService.GetSuppliersAsync), T1.3 (_Pagination, _StatusBadge)
-   Used by:     Public visitors, Brand Owners, Factory Owners seeking raw materials
-   How to test: Visit /Home/Suppliers; test search bar, city filter, and verify unverified suppliers never appear
-   Notes:       Enforces Part 4.1 & T2.3 Acceptance Criteria: only VerificationStatus.Verified suppliers are displayed
-   ═══════════════════════════════════════════════════════ *@
 @using SILA.Web.Models.Enums
 @model SILA.Web.Models.ViewModels.Home.BrowseOrganizationsViewModel
 @{
-    ViewData["Title"] = "Verified Material Suppliers";
+    ViewData["Title"] = L["Suppliers_Title"];
 }
 
-<!-- Page Header -->
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-1 small">
-                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Suppliers</li>
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">@L["Directory_HomeCrumb"]</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@L["Suppliers_Crumb"]</li>
             </ol>
         </nav>
-        <h1 class="h3 fw-bold mb-1" style="color: var(--sila-forest);">Verified Material Suppliers</h1>
-        <p class="text-muted mb-0">Browse certified suppliers of fabrics, textiles, yarns, and trims across Egypt</p>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sila-forest);">@L["Suppliers_Title"]</h1>
+        <p class="text-muted mb-0">@L["Suppliers_Sub"]</p>
     </div>
     <div>
         <a asp-controller="Home" asp-action="Factories" class="btn btn-outline-primary btn-sm">
-            Looking for Factories? &rarr;
+            @L["Suppliers_SwitchCta"] <span class="rtl-mirror">&rarr;</span>
         </a>
     </div>
 </div>
 
-<!-- Search & City Filter Bar -->
 <div class="card p-3 p-md-4 mb-4 border-0 shadow-sm bg-sand-light">
     <form method="get" asp-controller="Home" asp-action="Suppliers" class="row g-3 align-items-end">
         <div class="col-12 col-md-6 col-lg-5">
-            <label for="search" class="form-label small fw-semibold">Search Supplier Name or Materials</label>
+            <label for="search" class="form-label small fw-semibold">@L["Suppliers_SearchLabel"]</label>
             <div class="input-group">
                 <span class="input-group-text bg-white border-end-0">🔍</span>
-                <input type="text" id="search" name="search" class="form-control border-start-0" 
-                       placeholder="e.g. Nile Textiles, Cotton, Denim..." value="@Model.SearchTerm" />
+                <input type="text" id="search" name="search" class="form-control border-start-0"
+                       placeholder="@L["Suppliers_SearchPlaceholder"]" value="@Model.SearchTerm" />
             </div>
         </div>
 
         <div class="col-12 col-md-4 col-lg-4">
-            <label for="city" class="form-label small fw-semibold">City / Location</label>
-            <input type="text" id="city" name="city" class="form-control" 
-                   placeholder="e.g. Cairo, Alexandria, Mahalla..." value="@Model.SelectedCity" />
+            <label for="city" class="form-label small fw-semibold">@L["Suppliers_CityLabel"]</label>
+            <input type="text" id="city" name="city" class="form-control"
+                   placeholder="@L["Suppliers_CityPlaceholder"]" value="@Model.SelectedCity" />
         </div>
 
         <div class="col-12 col-md-2 col-lg-3 d-flex gap-2">
             <button type="submit" class="btn btn-primary w-100">
-                Filter
+                @L["Common_Filter"]
             </button>
             @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.SelectedCity))
             {
-                <a asp-controller="Home" asp-action="Suppliers" class="btn btn-outline-secondary" title="Clear Filters">
-                    Reset
+                <a asp-controller="Home" asp-action="Suppliers" class="btn btn-outline-secondary" title="@L["Common_Reset"]">
+                    @L["Common_Reset"]
                 </a>
             }
         </div>
     </form>
 </div>
 
-<!-- Active Results Summary -->
 <div class="d-flex justify-content-between align-items-center mb-3">
     <span class="small text-muted">
-        Showing <strong>@Model.Organizations.Count()</strong> of <strong>@Model.TotalCount</strong> verified supplier@(Model.TotalCount == 1 ? "" : "s")
+        @L["Suppliers_ShowingCount", Model.Organizations.Count(), Model.TotalCount]
     </span>
     @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.SelectedCity))
     {
         <span class="badge bg-sand text-muted small">
-            Filtered by: @(Model.SearchTerm ?? "") @(Model.SelectedCity != null ? $"({Model.SelectedCity})" : "")
+            @L["Directory_FilteredBy", $"{Model.SearchTerm ?? ""} {(Model.SelectedCity != null ? $"({Model.SelectedCity})" : "")}".Trim()]
         </span>
     }
 </div>
 
-<!-- Supplier Grid -->
 @if (Model.Organizations.Any())
 {
     <div class="row g-4">
@@ -94,15 +81,15 @@
                                 <h2 class="h5 fw-bold mb-0 text-truncate" style="max-width: 13rem;" title="@supplier.Name">
                                     @supplier.Name
                                 </h2>
-                                <span class="small text-muted">📍 @(string.IsNullOrWhiteSpace(supplier.City) ? "Egypt" : supplier.City)</span>
+                                <span class="small text-muted">📍 @(string.IsNullOrWhiteSpace(supplier.City) ? L["Common_Egypt"] : supplier.City)</span>
                             </div>
                         </div>
                         <partial name="_StatusBadge" model="VerificationStatus.Verified" />
                     </div>
 
                     <p class="text-muted small flex-grow-1 mb-3">
-                        @(string.IsNullOrWhiteSpace(supplier.Description) 
-                            ? "Verified Egyptian supplier of quality fabrics and apparel raw materials ready for bulk orders." 
+                        @(string.IsNullOrWhiteSpace(supplier.Description)
+                            ? L["Suppliers_DefaultDesc"]
                             : supplier.Description)
                     </p>
 
@@ -116,7 +103,7 @@
                             }
                         </div>
                         <a asp-controller="Materials" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                            Browse Materials &rarr;
+                            @L["Suppliers_BrowseMaterials"] <span class="rtl-mirror">&rarr;</span>
                         </a>
                     </div>
                 </div>
@@ -124,34 +111,24 @@
         }
     </div>
 
-    <!-- Pagination -->
     <partial name="_Pagination" />
 }
 else
 {
-    <!-- Empty State -->
     <div class="card p-5 text-center border-0 shadow-sm my-4">
         <div class="mb-3 fs-1 text-muted">🧵</div>
-        <h3 class="h5 fw-bold mb-2">No Verified Suppliers Found</h3>
+        <h3 class="h5 fw-bold mb-2">@L["Suppliers_EmptyTitle"]</h3>
         <p class="text-muted mx-auto mb-4" style="max-width: 32rem;">
-            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.SelectedCity))
-            {
-                <span>No verified suppliers match your current filter criteria ("@Model.SearchTerm @Model.SelectedCity"). Try clearing your filters or checking your spelling.</span>
-            }
-            else
-            {
-                <span>There are currently no verified suppliers listed in the public directory. New supplier verification requests are reviewed daily by our administrative team.</span>
-            }
+            @L["Suppliers_EmptyDesc"]
         </p>
         <div>
             @if (!string.IsNullOrWhiteSpace(Model.SearchTerm) || !string.IsNullOrWhiteSpace(Model.SelectedCity))
             {
-                <a asp-controller="Home" asp-action="Suppliers" class="btn btn-outline-primary me-2">Clear Filters</a>
+                <a asp-controller="Home" asp-action="Suppliers" class="btn btn-outline-primary me-2">@L["Suppliers_ViewAll"]</a>
             }
             <a asp-controller="Account" asp-action="Register" asp-route-role="Supplier" class="btn btn-primary">
-                Are you a supplier? Register today
+                @L["Suppliers_RegisterCta"]
             </a>
         </div>
     </div>
 }
-

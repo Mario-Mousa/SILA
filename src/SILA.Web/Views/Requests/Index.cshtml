@@ -1,29 +1,33 @@
 @model IEnumerable<SILA.Web.Models.Entities.ManufacturingRequest>
 @using SILA.Web.Models.Enums
 @{
-    ViewData["Title"] = "Manufacturing requests";
+    ViewData["Title"] = L["Req_IndexTitle"];
     var organizationType = (OrganizationType)(ViewData["OrganizationType"] ?? OrganizationType.Brand);
     var status = ViewData["Status"] as ManufacturingRequestStatus?;
 }
 
 <div class="page-heading">
-    <div><p class="eyebrow">Production workspace</p><h1>Manufacturing requests</h1><p class="text-muted mb-0">@(organizationType == OrganizationType.Brand ? "Track factory quotes and production requests." : "Review requests sent to your factory.")</p></div>
+    <div>
+        <p class="eyebrow">@L["Req_Eyebrow"]</p>
+        <h1>@L["Req_IndexTitle"]</h1>
+        <p class="text-muted mb-0">@(organizationType == OrganizationType.Brand ? L["Req_BrandSub"] : L["Req_FactorySub"])</p>
+    </div>
     @if (organizationType == OrganizationType.Brand)
     {
-        <a class="btn btn-primary" asp-action="Create">New request</a>
+        <a class="btn btn-primary" asp-action="Create">@L["Req_NewBtn"]</a>
     }
 </div>
 
 <form method="get" class="request-filter mb-4">
-    <label class="visually-hidden" for="request-status">Filter by status</label>
+    <label class="visually-hidden" for="request-status">@L["Req_FilterStatus"]</label>
     <select class="form-select" id="request-status" name="status">
-        <option value="">All statuses</option>
+        <option value="">@L["Req_AllStatuses"]</option>
         @foreach (var value in Enum.GetValues<ManufacturingRequestStatus>())
         {
-            <option value="@value" selected="@(status == value)">@value</option>
+            <option value="@value" selected="@(status == value)">@L.Status(value)</option>
         }
     </select>
-    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    <button class="btn btn-outline-primary" type="submit">@L["Common_Filter"]</button>
 </form>
 
 @if (TempData["Notice"] is string notice)
@@ -34,11 +38,11 @@
 @if (!Model.Any())
 {
     <section class="panel p-4 text-center">
-        <h2 class="h5">No requests yet</h2>
-        <p class="text-muted mb-3">@(organizationType == OrganizationType.Brand ? "Create a production brief to start a conversation with a verified factory." : "Requests addressed to your factory will appear here.")</p>
+        <h2 class="h5">@L["Req_NoRequests"]</h2>
+        <p class="text-muted mb-3">@(organizationType == OrganizationType.Brand ? L["Req_BrandEmpty"] : L["Req_FactoryEmpty"])</p>
         @if (organizationType == OrganizationType.Brand)
         {
-            <a class="btn btn-primary" asp-action="Create">Create a request</a>
+            <a class="btn btn-primary" asp-action="Create">@L["Req_CreateBtn"]</a>
         }
     </section>
 }
@@ -49,8 +53,15 @@ else
     {
         var otherParty = organizationType == OrganizationType.Brand ? request.FactoryOrganization : request.BrandOrganization;
         <a class="request-row panel" asp-action="Details" asp-route-id="@request.Id">
-            <div><p class="eyebrow mb-1">@request.ProductType · @request.Quantity.ToString("N0") pieces</p><h2>@otherParty.Name</h2><span class="text-muted">Updated @((request.UpdatedAt ?? request.CreatedAt).ToLocalTime().ToString("dd MMM yyyy"))</span></div>
-            <div class="request-row-meta"><span class="status-pill status-@request.Status.ToString().ToLowerInvariant()">@request.Status</span><strong>@request.CurrentOfferPrice.ToString("N2") EGP / unit</strong></div>
+            <div>
+                <p class="eyebrow mb-1">@request.ProductType · @L["Req_Pieces", request.Quantity.ToString("N0")]</p>
+                <h2>@otherParty.Name</h2>
+                <span class="text-muted">@L["Req_Updated", (request.UpdatedAt ?? request.CreatedAt).ToLocalTime().ToString("dd MMM yyyy")]</span>
+            </div>
+            <div class="request-row-meta">
+                <span class="status-pill status-@request.Status.ToString().ToLowerInvariant()">@L.Status(request.Status)</span>
+                <strong>@request.CurrentOfferPrice.ToString("N2") @L["Mfg_EgpPerUnit"]</strong>
+            </div>
         </a>
     }
     </div>

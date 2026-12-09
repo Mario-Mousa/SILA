@@ -1,22 +1,13 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T4.3 | Owner: P3 | Status: DONE
-   What exists: Request overview, offer timeline, status badge, and state-gated controls for both parties with responsive layouts
-   What is left: none
-   Depends on:  T1.1 (request statuses/offers), T2.4 (ownership), T1.3 (shared layout), T4.3 (_StatusBadge)
-   Used by:     ManufacturingRequestsController.Details and decision redirects
-   How to test: Visit /ManufacturingRequests/Details/{id} as Brand and Factory; verify status badge colors, responsive cards on mobile, and decision form submissions
-   Notes:       SILA forest/sand design tokens, D-10 EGP currency consistency
-   ═══════════════════════════════════════════════════════ *@
 @model SILA.Web.Models.ViewModels.ManufacturingRequests.ManufacturingRequestDetailsViewModel
 @{
-    ViewData["Title"] = $"Manufacturing Request #{Model.Id}";
+    ViewData["Title"] = L["Mfg_DetailsTitle", Model.Id];
 }
 
 <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
     <div>
-        <p class="text-uppercase small fw-semibold text-muted mb-1">Manufacturing Request</p>
-        <h1 class="h2 mb-2">Request #@Model.Id · @Model.ProductType</h1>
-        <p class="text-muted mb-0">@Model.BrandName <span aria-hidden="true">→</span> @Model.FactoryName</p>
+        <p class="text-uppercase small fw-semibold text-muted mb-1">@L["Mfg_Eyebrow"]</p>
+        <h1 class="h2 mb-2">@L["Mfg_RequestTitle", Model.Id, Model.ProductType]</h1>
+        <p class="text-muted mb-0">@Model.BrandName <span class="rtl-mirror" aria-hidden="true">&rarr;</span> @Model.FactoryName</p>
     </div>
     <partial name="_StatusBadge" model="Model.Status" />
 </div>
@@ -33,31 +24,31 @@
 <div class="row g-4">
     <div class="col-lg-7">
         <section class="card p-4 mb-4" aria-labelledby="request-overview-heading">
-            <h2 id="request-overview-heading" class="h5 mb-3">Request overview</h2>
+            <h2 id="request-overview-heading" class="h5 mb-3">@L["Mfg_OverviewHeading"]</h2>
             <dl class="row mb-0">
-                <dt class="col-sm-5">Quantity</dt><dd class="col-sm-7">@Model.Quantity</dd>
-                <dt class="col-sm-5">Current offer per unit</dt><dd class="col-sm-7">EGP @Model.CurrentOfferPrice.ToString("N2")</dd>
-                <dt class="col-sm-5">Material / fabric</dt><dd class="col-sm-7">@Model.MaterialDescription</dd>
-                <dt class="col-sm-5">Design specification</dt><dd class="col-sm-7">@(string.IsNullOrWhiteSpace(Model.DesignSpecification) ? "Not provided" : Model.DesignSpecification)</dd>
-                <dt class="col-sm-5">Submitted</dt><dd class="col-sm-7"><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("g")</time></dd>
+                <dt class="col-sm-5">@L["Mfg_QtyLabel"]</dt><dd class="col-sm-7">@Model.Quantity</dd>
+                <dt class="col-sm-5">@L["Mfg_CurrentOfferLabel"]</dt><dd class="col-sm-7">@L["Common_Egp"] @Model.CurrentOfferPrice.ToString("N2")</dd>
+                <dt class="col-sm-5">@L["Mfg_MaterialLabel"]</dt><dd class="col-sm-7">@Model.MaterialDescription</dd>
+                <dt class="col-sm-5">@L["Mfg_DesignSpecLabel"]</dt><dd class="col-sm-7">@(string.IsNullOrWhiteSpace(Model.DesignSpecification) ? L["Common_NotProvided"] : Model.DesignSpecification)</dd>
+                <dt class="col-sm-5">@L["Mfg_SubmittedLabel"]</dt><dd class="col-sm-7"><time datetime="@Model.CreatedAt.ToString("O")">@Model.CreatedAt.ToLocalTime().ToString("g")</time></dd>
                 @if (!string.IsNullOrWhiteSpace(Model.AttachmentPath))
                 {
-                    <dt class="col-sm-5">Design attachment</dt><dd class="col-sm-7"><a href="@Model.AttachmentPath" rel="noopener noreferrer">Open attachment or link</a></dd>
+                    <dt class="col-sm-5">@L["Mfg_AttachmentLabel"]</dt><dd class="col-sm-7"><a href="@Model.AttachmentPath" rel="noopener noreferrer">@L["Mfg_OpenAttachment"]</a></dd>
                 }
                 @if (!string.IsNullOrWhiteSpace(Model.Notes))
                 {
-                    <dt class="col-sm-5">Notes</dt><dd class="col-sm-7">@Model.Notes</dd>
+                    <dt class="col-sm-5">@L["Mfg_NotesLabel"]</dt><dd class="col-sm-7">@Model.Notes</dd>
                 }
                 @if (!string.IsNullOrWhiteSpace(Model.DecisionNote))
                 {
-                    <dt class="col-sm-5">Latest decision note</dt><dd class="col-sm-7">@Model.DecisionNote</dd>
+                    <dt class="col-sm-5">@L["Mfg_LatestNoteLabel"]</dt><dd class="col-sm-7">@Model.DecisionNote</dd>
                 }
             </dl>
         </section>
 
         <section class="card p-4" aria-labelledby="negotiation-heading">
-            <h2 id="negotiation-heading" class="h5 mb-1">Negotiation timeline</h2>
-            <p class="text-muted small mb-3">Offers are shown oldest to newest. Supplier Material Order prices are not negotiated here.</p>
+            <h2 id="negotiation-heading" class="h5 mb-1">@L["Mfg_TimelineHeading"]</h2>
+            <p class="text-muted small mb-3">@L["Mfg_TimelineSub"]</p>
             <partial name="_OfferTimeline" model="Model.Offers" />
         </section>
     </div>
@@ -66,26 +57,26 @@
         @if (Model.CanFactoryRespond)
         {
             <section class="card p-4 mb-4" aria-labelledby="factory-actions-heading">
-                <h2 id="factory-actions-heading" class="h5">Factory decision</h2>
+                <h2 id="factory-actions-heading" class="h5">@L["Mfg_FactoryDecision"]</h2>
                 <form asp-action="Accept" method="post" class="mb-3">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="accept-note">Note (optional)</label>
+                    <label class="form-label" for="accept-note">@L["Mfg_NoteOptional"]</label>
                     <input class="form-control mb-2" id="accept-note" name="Note" maxlength="500" />
-                    <button type="submit" class="btn btn-primary w-100">Accept request</button>
+                    <button type="submit" class="btn btn-primary w-100">@L["Mfg_AcceptBtn"]</button>
                 </form>
                 <form asp-action="CounterOffer" method="post" class="mb-3">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="counter-price">Counter-offer per unit (EGP)</label>
+                    <label class="form-label" for="counter-price">@L["Mfg_CounterPriceLabel"]</label>
                     <input class="form-control mb-2" id="counter-price" name="OfferPrice" type="number" min="0.01" step="0.01" required />
-                    <label class="form-label" for="counter-note">Reason or note</label>
+                    <label class="form-label" for="counter-note">@L["Mfg_ReasonOrNote"]</label>
                     <textarea class="form-control mb-2" id="counter-note" name="Note" rows="3" maxlength="500" required></textarea>
-                    <button type="submit" class="btn btn-outline-primary w-100">Send counter-offer</button>
+                    <button type="submit" class="btn btn-outline-primary w-100">@L["Mfg_SendCounterBtn"]</button>
                 </form>
                 <form asp-action="Reject" method="post">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="factory-reject-note">Note (optional)</label>
+                    <label class="form-label" for="factory-reject-note">@L["Mfg_NoteOptional"]</label>
                     <input class="form-control mb-2" id="factory-reject-note" name="Note" maxlength="500" />
-                    <button type="submit" class="btn btn-outline-danger w-100">Reject request</button>
+                    <button type="submit" class="btn btn-outline-danger w-100">@L["Mfg_RejectBtn"]</button>
                 </form>
             </section>
         }
@@ -93,26 +84,26 @@
         @if (Model.CanBrandRespondToCounterOffer)
         {
             <section class="card p-4 mb-4" aria-labelledby="brand-actions-heading">
-                <h2 id="brand-actions-heading" class="h5">Review counter-offer</h2>
+                <h2 id="brand-actions-heading" class="h5">@L["Mfg_BrandReviewCounter"]</h2>
                 <form asp-action="AcceptCounterOffer" method="post" class="mb-3">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="brand-accept-note">Note (optional)</label>
+                    <label class="form-label" for="brand-accept-note">@L["Mfg_NoteOptional"]</label>
                     <input class="form-control mb-2" id="brand-accept-note" name="Note" maxlength="500" />
-                    <button type="submit" class="btn btn-primary w-100">Accept counter-offer</button>
+                    <button type="submit" class="btn btn-primary w-100">@L["Mfg_AcceptCounterBtn"]</button>
                 </form>
                 <form asp-action="ReviseOffer" method="post" class="mb-3">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="revised-price">Revised offer per unit (EGP)</label>
+                    <label class="form-label" for="revised-price">@L["Mfg_RevisedPriceLabel"]</label>
                     <input class="form-control mb-2" id="revised-price" name="OfferPrice" type="number" min="0.01" step="0.01" required />
-                    <label class="form-label" for="revised-note">Note</label>
+                    <label class="form-label" for="revised-note">@L["Mfg_NoteLabel"]</label>
                     <textarea class="form-control mb-2" id="revised-note" name="Note" rows="3" maxlength="500" required></textarea>
-                    <button type="submit" class="btn btn-outline-primary w-100">Send revised offer</button>
+                    <button type="submit" class="btn btn-outline-primary w-100">@L["Mfg_SendRevisedBtn"]</button>
                 </form>
                 <form asp-action="RejectCounterOffer" method="post">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <label class="form-label" for="brand-reject-note">Note (optional)</label>
+                    <label class="form-label" for="brand-reject-note">@L["Mfg_NoteOptional"]</label>
                     <input class="form-control mb-2" id="brand-reject-note" name="Note" maxlength="500" />
-                    <button type="submit" class="btn btn-outline-danger w-100">Reject counter-offer</button>
+                    <button type="submit" class="btn btn-outline-danger w-100">@L["Mfg_RejectCounterBtn"]</button>
                 </form>
             </section>
         }
@@ -120,11 +111,11 @@
         @if (Model.CanBrandCancel)
         {
             <section class="card p-4" aria-labelledby="cancel-heading">
-                <h2 id="cancel-heading" class="h5">Cancel request</h2>
-                <p class="text-muted">You can cancel while the request is waiting for a decision.</p>
+                <h2 id="cancel-heading" class="h5">@L["Mfg_CancelHeading"]</h2>
+                <p class="text-muted">@L["Mfg_CancelSub"]</p>
                 <form asp-action="Cancel" method="post">
                     <input type="hidden" name="RequestId" value="@Model.Id" />
-                    <button type="submit" class="btn btn-outline-danger">Cancel Manufacturing Request</button>
+                    <button type="submit" class="btn btn-outline-danger">@L["Mfg_CancelBtn"]</button>
                 </form>
             </section>
         }

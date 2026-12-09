@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.1 | Owner: P2 | Status: DONE
-// What exists: ManufacturingRequest entity for Brand-to-Factory manufacturing workflow
-// What is left: // TODO(T3.3): Implement request creation, accept, reject, counter-offer, revise, cancel
-// Depends on:  Organization, ManufacturingRequestStatus
-// Used by:     T3.3, T3.4, T4.1
-// How to test: Database migration creates ManufacturingRequests table with FKs to Brand and Factory
-// Notes:       D-01: Addressed to exactly one target factory. No inventory/stock effects.
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Models.Entities;

@@ -1,16 +1,7 @@
-@* ═══════════ HANDOFF ═══════════════════════════════════
-   Task:        T2.3 | Owner: P3 | Status: DONE
-   What exists: Role Choice selector screen preceding login and registration per wireframes.md
-   What is left: none
-   Depends on:  T1.1 (OrganizationType enum), T1.3 (UI guidelines)
-   Used by:     Visitors onboarding onto SILA
-   How to test: Visit /Home/RoleChoice; select a role, toggle between Register/Login, and click Continue
-   Notes:       Enforces explicit role choice; passes selected role via query string to /Account/Register or /Account/Login
-   ═══════════════════════════════════════════════════════ *@
 @using SILA.Web.Models.Enums
 @model SILA.Web.Models.ViewModels.Home.RoleChoiceViewModel
 @{
-    ViewData["Title"] = "Choose Your Role";
+    ViewData["Title"] = L["RoleChoice_Title"];
     var isLogin = Model.ActionType == "Login";
 }
 
@@ -18,21 +9,20 @@
     <div class="col-12 col-md-10 col-lg-8">
         <div class="card p-4 p-md-5 border-0 shadow-sm">
             <div class="text-center mb-4">
-                <span class="badge sila-eyebrow mb-2">SILA · Step 1 of 2</span>
+                <span class="badge sila-eyebrow mb-2">@L["RoleChoice_Eyebrow"]</span>
                 <h1 class="h3 fw-bold" style="color: var(--sila-forest);">
-                    @(isLogin ? "Sign in to SILA" : "Create your SILA Account")
+                    @(isLogin ? L["RoleChoice_LoginHeading"] : L["RoleChoice_RegisterHeading"])
                 </h1>
-                <p class="text-muted">Choose your organization type to access the right tools and workspace</p>
-                
-                <!-- Action Type Switcher (Register / Login) -->
-                <div class="btn-group my-2" role="group" aria-label="Action choice">
-                    <a asp-controller="Home" asp-action="RoleChoice" asp-route-actionType="Register" asp-route-role="@Model.SelectedRole" 
+                <p class="text-muted">@L["RoleChoice_Sub"]</p>
+
+                <div class="btn-group my-2" role="group" aria-label="@L["RoleChoice_Title"]">
+                    <a asp-controller="Home" asp-action="RoleChoice" asp-route-actionType="Register" asp-route-role="@Model.SelectedRole"
                        class="btn btn-sm @(!isLogin ? "btn-primary" : "btn-outline-primary") px-3">
-                        New Account (Sign Up)
+                        @L["RoleChoice_NewAccount"]
                     </a>
-                    <a asp-controller="Home" asp-action="RoleChoice" asp-route-actionType="Login" asp-route-role="@Model.SelectedRole" 
+                    <a asp-controller="Home" asp-action="RoleChoice" asp-route-actionType="Login" asp-route-role="@Model.SelectedRole"
                        class="btn btn-sm @(isLogin ? "btn-primary" : "btn-outline-primary") px-3">
-                        Existing Account (Sign In)
+                        @L["RoleChoice_ExistingAccount"]
                     </a>
                 </div>
             </div>
@@ -41,7 +31,6 @@
                 <input type="hidden" id="actionType" name="actionType" value="@Model.ActionType" />
 
                 <div class="row g-3 mb-4">
-                    <!-- Option 1: Brand Owner -->
                     <div class="col-12">
                         <label class="role-choice-card d-flex align-items-center p-3 border rounded-3 cursor-pointer @(Model.SelectedRole == OrganizationType.Brand ? "border-forest bg-sand-light" : "")" for="roleBrand">
                             <input class="form-check-input me-3 mt-0 fs-5" type="radio" name="role" id="roleBrand" value="@OrganizationType.Brand" @(Model.SelectedRole == OrganizationType.Brand || Model.SelectedRole == null ? "checked" : "") />
@@ -49,18 +38,17 @@
                                 <span class="fs-3">👗</span>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h2 class="h6 fw-bold mb-0">Brand Owner</h2>
-                                    <span class="badge bg-forest-subtle text-forest small">Apparel Brands & Designers</span>
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h2 class="h6 fw-bold mb-0">@L["Role_Brand"]</h2>
+                                    <span class="badge bg-forest-subtle text-forest small">@L["RoleChoice_BrandBadge"]</span>
                                 </div>
                                 <p class="text-muted small mb-0 mt-1">
-                                    Find clothing factories, submit manufacturing requests with custom offer prices, and purchase raw fabrics.
+                                    @L["RoleChoice_BrandDesc"]
                                 </p>
                             </div>
                         </label>
                     </div>
 
-                    <!-- Option 2: Factory Owner -->
                     <div class="col-12">
                         <label class="role-choice-card d-flex align-items-center p-3 border rounded-3 cursor-pointer @(Model.SelectedRole == OrganizationType.Factory ? "border-forest bg-sand-light" : "")" for="roleFactory">
                             <input class="form-check-input me-3 mt-0 fs-5" type="radio" name="role" id="roleFactory" value="@OrganizationType.Factory" @(Model.SelectedRole == OrganizationType.Factory ? "checked" : "") />
@@ -68,18 +56,17 @@
                                 <span class="fs-3">🏭</span>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h2 class="h6 fw-bold mb-0">Factory Owner</h2>
-                                    <span class="badge bg-forest-subtle text-forest small">Garment Manufacturers</span>
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h2 class="h6 fw-bold mb-0">@L["Role_Factory"]</h2>
+                                    <span class="badge bg-forest-subtle text-forest small">@L["RoleChoice_FactoryBadge"]</span>
                                 </div>
                                 <p class="text-muted small mb-0 mt-1">
-                                    Receive production requests from fashion brands, accept, reject, or negotiate with price counter-offers.
+                                    @L["RoleChoice_FactoryDesc"]
                                 </p>
                             </div>
                         </label>
                     </div>
 
-                    <!-- Option 3: Supplier -->
                     <div class="col-12">
                         <label class="role-choice-card d-flex align-items-center p-3 border rounded-3 cursor-pointer @(Model.SelectedRole == OrganizationType.Supplier ? "border-forest bg-sand-light" : "")" for="roleSupplier">
                             <input class="form-check-input me-3 mt-0 fs-5" type="radio" name="role" id="roleSupplier" value="@OrganizationType.Supplier" @(Model.SelectedRole == OrganizationType.Supplier ? "checked" : "") />
@@ -87,12 +74,12 @@
                                 <span class="fs-3">🧵</span>
                             </div>
                             <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h2 class="h6 fw-bold mb-0">Supplier</h2>
-                                    <span class="badge bg-forest-subtle text-forest small">Fabric & Textile Merchants</span>
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <h2 class="h6 fw-bold mb-0">@L["Role_Supplier"]</h2>
+                                    <span class="badge bg-forest-subtle text-forest small">@L["RoleChoice_SupplierBadge"]</span>
                                 </div>
                                 <p class="text-muted small mb-0 mt-1">
-                                    List raw materials with transparent prices and available inventory; fulfill orders with atomic stock checks.
+                                    @L["RoleChoice_SupplierDesc"]
                                 </p>
                             </div>
                         </label>
@@ -101,12 +88,12 @@
 
                 <div class="d-grid mb-3">
                     <button type="button" id="btnContinue" class="btn btn-primary btn-lg shadow-sm">
-                        Continue to @(isLogin ? "Sign In" : "Sign Up") &rarr;
+                        @(isLogin ? L["RoleChoice_ContinueLogin"] : L["RoleChoice_ContinueRegister"]) <span class="rtl-mirror">&rarr;</span>
                     </button>
                 </div>
 
                 <div class="text-center text-muted small">
-                    Organization profiles require administrative verification before placing live orders or requests (Part 4.1).
+                    @L["RoleChoice_Footnote"]
                 </div>
             </form>
         </div>
@@ -130,7 +117,6 @@
                 }
             });
 
-            // Highlight card on click
             document.querySelectorAll('.role-choice-card').forEach(card => {
                 card.addEventListener('click', function () {
                     document.querySelectorAll('.role-choice-card').forEach(c => {
@@ -142,4 +128,3 @@
         });
     </script>
 }
-

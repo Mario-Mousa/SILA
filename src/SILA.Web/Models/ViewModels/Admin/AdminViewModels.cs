@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: Admin ViewModels for reviewing pending verification requests, viewing documents, and approving/rejecting
-// What is left: // TODO(T2.3): Wire client-side admin styling
-// Depends on:  T1.1 (Organization, VerificationDocument, Enums)
-// Used by:     AdminController, Views/Admin/*
-// How to test: Sign in as Admin (admin@sila.com); navigate to /Admin; review pending organizations
-// Notes:       Enforces mandatory rejection notes (D-02, BR-11)
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;

@@ -1,7 +1,7 @@
 @using SILA.Web.Models.Enums
 @model SILA.Web.Models.ViewModels.Profile.ProfileViewModel
 @{
-    ViewData["Title"] = "Organization Profile";
+    ViewData["Title"] = L["Profile_Title"];
     var successMsg = TempData["SuccessMessage"] as string;
     var errorMsg = TempData["ErrorMessage"] as string;
 }
@@ -11,7 +11,7 @@
     {
         <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
             @successMsg
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Common_Close"]"></button>
         </div>
     }
 
@@ -19,17 +19,16 @@
     {
         <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
             @errorMsg
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Common_Close"]"></button>
         </div>
     }
 
-    <!-- Profile Header Card -->
     <div class="card p-4 mb-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div class="d-flex align-items-center gap-3">
                 @if (!string.IsNullOrEmpty(Model.LogoPath))
                 {
-                    <img src="@Model.LogoPath" alt="@Model.Name logo" class="rounded-circle border" style="width: 64px; height: 64px; object-fit: cover;" />
+                    <img src="@Model.LogoPath" alt="@Model.Name" class="rounded-circle border" style="width: 64px; height: 64px; object-fit: cover;" />
                 }
                 else
                 {
@@ -41,61 +40,60 @@
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h1 class="h3 fw-bold mb-0" style="color: var(--sila-forest);">@Model.Name</h1>
-                        <span class="badge bg-secondary">@Model.Role</span>
+                        <span class="badge bg-secondary">@L.Role(Model.Role)</span>
                         <partial name="_StatusBadge" model="Model.VerificationStatus" />
                     </div>
                     <p class="text-muted mb-0 small mt-1">
-                        Owner: <strong>@Model.OwnerFullName</strong> (@Model.OwnerEmail) · City: <strong>@Model.City</strong> · Phone: <strong>@Model.ContactPhone</strong>
+                        @L["Profile_OwnerLine", Model.OwnerFullName, Model.OwnerEmail, Model.City, Model.ContactPhone]
                     </p>
                 </div>
             </div>
 
             <div>
-                <a asp-action="Edit" class="btn btn-outline-primary">Edit Profile</a>
+                <a asp-action="Edit" class="btn btn-outline-primary">@L["Profile_EditBtn"]</a>
             </div>
         </div>
 
         @if (Model.VerificationStatus == VerificationStatus.Unverified)
         {
             <div class="alert alert-warning mt-4 mb-0" role="alert">
-                <h6 class="fw-bold mb-1">Account is Unverified</h6>
-                <p class="mb-2 small">To create orders, submit requests, or publish listings, you must submit your verification documents for Admin review.</p>
-                <a href="#upload-section" class="btn btn-primary btn-sm">Upload Verification Document</a>
+                <h6 class="fw-bold mb-1">@L["Profile_UnverifiedHeading"]</h6>
+                <p class="mb-2 small">@L["Profile_UnverifiedDesc"]</p>
+                <a href="#upload-section" class="btn btn-primary btn-sm">@L["Profile_UploadDocBtn"]</a>
             </div>
         }
         else if (Model.VerificationStatus == VerificationStatus.PendingReview)
         {
             <div class="alert alert-info mt-4 mb-0" role="alert">
-                <h6 class="fw-bold mb-1">Verification Under Review</h6>
-                <p class="mb-0 small">Your submitted documents are currently being reviewed by the SILA Administration. You will be notified once a decision is made.</p>
+                <h6 class="fw-bold mb-1">@L["Profile_PendingHeading"]</h6>
+                <p class="mb-0 small">@L["Profile_PendingDesc"]</p>
             </div>
         }
         else if (Model.VerificationStatus == VerificationStatus.Rejected)
         {
             <div class="alert alert-danger mt-4 mb-0" role="alert">
-                <h6 class="fw-bold mb-1">Verification Rejected</h6>
-                <p class="mb-1 small">The administrator rejected your verification with the following note:</p>
+                <h6 class="fw-bold mb-1">@L["Profile_RejectedHeading"]</h6>
+                <p class="mb-1 small">@L["Profile_RejectedIntro"]</p>
                 <div class="p-2 border rounded bg-white small mb-2">@Model.VerificationNote</div>
-                <p class="mb-0 small">Please review the note, update your profile or upload updated documents below to re-submit for review.</p>
+                <p class="mb-0 small">@L["Profile_RejectedHint"]</p>
             </div>
         }
     </div>
 
     <div class="row g-4">
-        <!-- Profile Details Column -->
         <div class="col-12 col-lg-6">
             <div class="card p-4 h-100">
-                <h2 class="h5 fw-bold mb-3" style="color: var(--sila-forest);">Business Details</h2>
+                <h2 class="h5 fw-bold mb-3" style="color: var(--sila-forest);">@L["Profile_BusinessDetails"]</h2>
 
                 <div class="mb-3">
-                    <label class="form-label text-muted small mb-0">Business Description</label>
-                    <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided yet." : Model.Description)</p>
+                    <label class="form-label text-muted small mb-0">@L["Profile_DescLabel"]</label>
+                    <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? L["Profile_NoDesc"] : Model.Description)</p>
                 </div>
 
                 @if (Model.Role == OrganizationType.Brand)
                 {
                     <div class="mb-3">
-                        <label class="form-label text-muted small mb-0">Instagram / Social Portfolio</label>
+                        <label class="form-label text-muted small mb-0">@L["Profile_InstaLabel"]</label>
                         <p class="mb-0">
                             @if (!string.IsNullOrWhiteSpace(Model.InstagramUrl))
                             {
@@ -103,42 +101,41 @@
                             }
                             else
                             {
-                                <span class="text-muted">No link provided (Part 4.1 verification requirement).</span>
+                                <span class="text-muted">@L["Profile_NoInsta"]</span>
                             }
                         </p>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label text-muted small mb-0">Portfolio & Past Collections</label>
-                        <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.PortfolioText) ? "No portfolio text provided." : Model.PortfolioText)</p>
+                        <label class="form-label text-muted small mb-0">@L["Profile_PortfolioLabel"]</label>
+                        <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.PortfolioText) ? L["Profile_NoPortfolio"] : Model.PortfolioText)</p>
                     </div>
                 }
                 else if (Model.Role == OrganizationType.Factory)
                 {
                     <div class="mb-3">
-                        <label class="form-label text-muted small mb-0">Physical Factory Address</label>
-                        <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Address) ? "No factory address provided (required for verification)." : Model.Address)</p>
+                        <label class="form-label text-muted small mb-0">@L["Profile_FactoryAddressLabel"]</label>
+                        <p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Address) ? L["Profile_NoFactoryAddress"] : Model.Address)</p>
                     </div>
                 }
 
                 <div class="mt-auto pt-3 border-top small text-muted">
-                    <span>Member since: @Model.CreatedAt.ToString("dd MMMM yyyy")</span>
+                    <span>@L["Profile_MemberSince", Model.CreatedAt.ToString("dd MMMM yyyy")]</span>
                     @if (Model.UpdatedAt.HasValue)
                     {
-                        <span class="ms-3">Last updated: @Model.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm")</span>
+                        <span class="ms-3">@L["Profile_LastUpdated", Model.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm")]</span>
                     }
                 </div>
             </div>
         </div>
 
-        <!-- Verification Documents Column -->
         <div class="col-12 col-lg-6">
             <div class="card p-4 h-100" id="upload-section">
-                <h2 class="h5 fw-bold mb-3" style="color: var(--sila-forest);">Verification Documents</h2>
+                <h2 class="h5 fw-bold mb-3" style="color: var(--sila-forest);">@L["Profile_DocsHeading"]</h2>
 
                 @if (!Model.Documents.Any())
                 {
-                    <p class="text-muted small mb-4">No verification documents have been uploaded yet.</p>
+                    <p class="text-muted small mb-4">@L["Profile_NoDocs"]</p>
                 }
                 else
                 {
@@ -146,9 +143,9 @@
                         <table class="table table-sm table-bordered align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Document Type</th>
-                                    <th>Uploaded At</th>
-                                    <th>File</th>
+                                    <th>@L["Profile_DocTypeCol"]</th>
+                                    <th>@L["Profile_DocDateCol"]</th>
+                                    <th>@L["Profile_DocFileCol"]</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -158,7 +155,7 @@
                                         <td><span class="fw-semibold">@doc.DocumentType</span></td>
                                         <td class="small text-muted">@doc.UploadedAt.ToString("dd/MM/yyyy HH:mm")</td>
                                         <td>
-                                            <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">View</a>
+                                            <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2">@L["Common_View"]</a>
                                         </td>
                                     </tr>
                                 }
@@ -168,43 +165,42 @@
                 }
 
                 <div class="border rounded p-3 mt-auto" style="background-color: var(--sila-sand);">
-                    <h6 class="fw-bold mb-2">Upload Verification Proof (Part 4.1)</h6>
+                    <h6 class="fw-bold mb-2">@L["Profile_UploadProofTitle"]</h6>
                     <form asp-action="UploadDocument" method="post" enctype="multipart/form-data">
                         <input type="hidden" name="OrganizationId" value="@Model.OrganizationId" />
 
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Document Category</label>
+                            <label class="form-label small mb-1">@L["Profile_DocCategoryLabel"]</label>
                             <select name="DocumentType" class="form-select form-select-sm" required>
                                 @if (Model.Role == OrganizationType.Brand)
                                 {
-                                    <option value="Brand Ownership / Instagram Link Proof">Brand Ownership / Instagram Link Proof</option>
-                                    <option value="Design Portfolio Work Samples">Design Portfolio Work Samples</option>
-                                    <option value="Commercial Register / Tax ID">Commercial Register / Tax ID (Optional)</option>
+                                    <option value="Brand Ownership / Instagram Link Proof">@L["Profile_DocOpt_BrandInsta"]</option>
+                                    <option value="Design Portfolio Work Samples">@L["Profile_DocOpt_BrandPortfolio"]</option>
+                                    <option value="Commercial Register / Tax ID">@L["Profile_DocOpt_BrandTax"]</option>
                                 }
                                 else if (Model.Role == OrganizationType.Factory)
                                 {
-                                    <option value="Factory Industrial License">Factory Industrial License</option>
-                                    <option value="Workshop Commercial Register">Workshop Commercial Register</option>
-                                    <option value="Factory Location & Workshop Proof">Factory Location & Workshop Proof</option>
+                                    <option value="Factory Industrial License">@L["Profile_DocOpt_FactoryLicense"]</option>
+                                    <option value="Workshop Commercial Register">@L["Profile_DocOpt_FactoryReg"]</option>
+                                    <option value="Factory Location & Workshop Proof">@L["Profile_DocOpt_FactoryLoc"]</option>
                                 }
                                 else
                                 {
-                                    <option value="Proof of Fabric Supplier">Proof of Fabric / Textile Supplier</option>
-                                    <option value="Commercial Register / Tax Card">Commercial Register / Tax Card</option>
+                                    <option value="Proof of Fabric Supplier">@L["Profile_DocOpt_SuppProof"]</option>
+                                    <option value="Commercial Register / Tax Card">@L["Profile_DocOpt_SuppReg"]</option>
                                 }
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small mb-1">Select File (.pdf, .png, .jpg, max 5MB)</label>
+                            <label class="form-label small mb-1">@L["Profile_SelectFileLabel"]</label>
                             <input type="file" name="File" class="form-control form-control-sm" accept=".pdf,.png,.jpg,.jpeg" required />
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-sm w-100">Upload & Submit for Review</button>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">@L["Profile_SubmitVerificationBtn"]</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
-

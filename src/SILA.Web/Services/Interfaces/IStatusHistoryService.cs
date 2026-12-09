@@ -1,20 +1,10 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for append-only status audit logging (BR-08)
-// What is left: // TODO(T2.4): Implement StatusHistoryService ensuring records cannot be updated or deleted
-// Depends on:  T1.1 (StatusHistory entity, StatusRecordType enum)
-// Used by:     T2.4, T3.2, T3.3, T3.4
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       BR-08: Every transition in requests and orders records previous/new status, actor, timestamp, note
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Services.Interfaces;
 
 /// <summary>
-/// Service contract for recording and querying immutable audit trails of status transitions (BR-08).
+/// Service contract for recording and querying immutable audit trails of status transitions.
 /// </summary>
 public interface IStatusHistoryService
 {

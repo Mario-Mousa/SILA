@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: NotificationsController exposing notification listing, mark-read actions, and unread count endpoint
-// What is left: // TODO(T3.4): Integrate latest notification alerts into role-specific dashboard views
-// Depends on:  T1.1 (Notification), T1.2 (INotificationService), T2.4 (NotificationService)
-// Used by:     Views/Notifications/*, _NotificationBell partial, site navigation
-// How to test: Log in as any user; visit /Notifications; verify unread badge updates and marking as read works
-// Notes:       Part 5.2: Thin controller delegating all business logic to INotificationService
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.2 | Owner: P2 | Status: DONE
-// What exists: Full implementation of IOrganizationService: profiles retrieval, role-specific profile updates, verified directory lookups with pagination and search, and verification check helper
-// What is left: none
-// Depends on:  T1.1 (Organization, VerificationDocument, Enums, ApplicationDbContext)
-// Used by:     ProfileController, AdminController, T2.3 (Browse Factories/Suppliers), T3.1, T3.3
-// How to test: Query profiles by Id / UserId; update profile fields; verify GetFactoriesAsync/GetSuppliersAsync only return Verified organizations
-// Notes:       Public browse methods strictly enforce VerificationStatus == Verified (D-12, Part 4.1)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
@@ -90,7 +80,6 @@ public class OrganizationService : IOrganizationService
         int page = 1,
         int pageSize = 10)
     {
-        // Public directory query: ONLY verified Factory organizations (Part 4.1, T2.3 dependency)
         var query = _context.Organizations
             .AsNoTracking()
             .Where(o => o.Type == OrganizationType.Factory && o.VerificationStatus == VerificationStatus.Verified);
@@ -123,7 +112,6 @@ public class OrganizationService : IOrganizationService
         int page = 1,
         int pageSize = 10)
     {
-        // Public directory query: ONLY verified Supplier organizations (Part 4.1, T2.3 dependency)
         var query = _context.Organizations
             .AsNoTracking()
             .Where(o => o.Type == OrganizationType.Supplier && o.VerificationStatus == VerificationStatus.Verified);

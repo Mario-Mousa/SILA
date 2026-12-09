@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.3 | Owner: P2 | Status: DONE
-// What exists: Validated Brand Owner form model for creating one Manufacturing Request to one factory.
-// What is left: // TODO(T4.3): Review copy and responsive form behavior with the full UI pass.
-// Depends on:  T1.1 (request fields), T2.2 (verified factory directory).
-// Used by:     ManufacturingRequestsController, Views/ManufacturingRequests/Create.cshtml.
-// How to test: Build the web project and submit invalid/valid form values.
-// Notes:       Server-side service validation remains authoritative.
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -35,7 +25,7 @@ public sealed class CreateManufacturingRequestViewModel
     [Range(1, int.MaxValue, ErrorMessage = "Quantity must be a positive whole number.")]
     public int Quantity { get; set; }
 
-    [Range(typeof(decimal), "0.01", "9999999999999999", ErrorMessage = "Offer price per unit must be greater than zero.")]
+    [Range(typeof(decimal), "0.01", "9999999999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Offer price per unit must be greater than zero.")]
     [Display(Name = "Offer price per unit (EGP)")]
     public decimal InitialOfferPrice { get; set; }
 

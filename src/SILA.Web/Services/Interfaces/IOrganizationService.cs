@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for Organization profiles and directory queries
-// What is left: // TODO(T2.2): Implement OrganizationService with profile updates and directory filters
-// Depends on:  T1.1 (Organization entity, OrganizationType enum)
-// Used by:     T2.2, T2.3, T3.1, T3.3
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       Used by public browse and role-specific profile management
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 
 namespace SILA.Web.Services.Interfaces;

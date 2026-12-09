@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T1.2 | Owner: P1 | Status: DONE
-// What exists: Service interface for organization verification and admin approvals
-// What is left: // TODO(T2.2): Implement VerificationService with file upload validations and Admin decisions
-// Depends on:  T1.1 (Organization, VerificationDocument, VerificationStatus)
-// Used by:     T2.2, AdminController, ProfileController
-// How to test: Compile project; ensure DI registration compiles
-// Notes:       Admin approval/rejection updates Organization.VerificationStatus
-// ═══════════════════════════════════════════════════════
-
 using SILA.Web.Models.Entities;
 
 namespace SILA.Web.Services.Interfaces;

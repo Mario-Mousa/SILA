@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Confirm Your Email";
+    ViewData["Title"] = L["Auth_ConfirmSentTitle"];
     var email = ViewBag.Email as string;
 }
 
@@ -14,28 +14,27 @@
                 </div>
             </div>
 
-            <h1 class="h3 fw-bold mb-3" style="color: var(--sila-forest);">Check Your Inbox</h1>
-            
+            <h1 class="h3 fw-bold mb-3" style="color: var(--sila-forest);">@L["Auth_CheckInbox"]</h1>
+
             <p class="text-muted mb-4">
-                We sent a confirmation link to:
+                @L["Auth_SentLinkTo"]
                 <br />
-                <strong class="text-dark fs-5">@(string.IsNullOrEmpty(email) ? "your registered email address" : email)</strong>
+                <strong class="text-dark fs-5">@(string.IsNullOrEmpty(email) ? L["Auth_YourEmail"] : email)</strong>
             </p>
 
             <div class="alert alert-light text-start border p-3 mb-4" style="background-color: var(--sila-sand); border-color: var(--sila-line) !important;">
-                <h6 class="fw-bold mb-2">Next Steps:</h6>
+                <h6 class="fw-bold mb-2">@L["Auth_NextSteps"]</h6>
                 <ol class="mb-0 ps-3 small text-muted">
-                    <li>Open the email from <strong>SILA Platform</strong>.</li>
-                    <li>Click the <strong>Confirm Email Address</strong> button.</li>
-                    <li>Once confirmed, sign in to submit your organization verification details (Part 4.1).</li>
+                    <li>@L["Auth_Step1"]</li>
+                    <li>@L["Auth_Step2"]</li>
+                    <li>@L["Auth_Step3"]</li>
                 </ol>
             </div>
 
             <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Proceed to Sign In</a>
-                <a asp-controller="Account" asp-action="ResendConfirmationEmail" class="btn btn-outline-primary">Resend Email</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">@L["Auth_ProceedLogin"]</a>
+                <a asp-controller="Account" asp-action="ResendConfirmationEmail" class="btn btn-outline-primary">@L["Auth_ResendEmail"]</a>
             </div>
         </div>
     </div>
 </div>
-

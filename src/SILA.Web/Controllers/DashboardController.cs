@@ -1,15 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T3.4 | Owner: P4 | Status: DONE
-// What exists: Live role dashboards (Brand, Factory, Supplier) with real metrics, recent activity,
-//               and the unified Sent/Received Hub combining workflows visually while keeping data strictly separate
-// What is left: none
-// Depends on:  T1.1 (Organization, ManufacturingRequest, MaterialOrder), T2.2 (IOrganizationService),
-//              T2.4 (INotificationService, IOwnershipService), T3.1, T3.2, T3.3
-// Used by:     All authenticated roles (Brand, Factory, Supplier)
-// How to test: Sign in as Brand/Factory/Supplier; visit /Dashboard and /Requests; verify metrics, live widgets, and Sent/Received tabs
-// Notes:       BR-07: Queries are filtered strictly by user's OrganizationId. Dual workflows are segregated in data model.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +7,7 @@ using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.Dashboard;
 using SILA.Web.Services.Interfaces;
+using SILA.Web.Services.Localization;
 
 namespace SILA.Web.Controllers;
 
@@ -30,19 +19,22 @@ public class DashboardController : Controller
     private readonly IOrganizationService _organizationService;
     private readonly INotificationService _notificationService;
     private readonly ILogger<DashboardController> _logger;
+    private readonly IAppLocalizer _L;
 
     public DashboardController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
         IOrganizationService organizationService,
         INotificationService notificationService,
-        ILogger<DashboardController> logger)
+        ILogger<DashboardController> logger,
+        IAppLocalizer? localizer = null)
     {
         _context = context;
         _userManager = userManager;
         _organizationService = organizationService;
         _notificationService = notificationService;
         _logger = logger;
+        _L = localizer ?? NullAppLocalizer.Instance;
     }
 
     /// <summary>
@@ -129,124 +121,168 @@ public class DashboardController : Controller
         if (User.IsInRole("Brand"))
         {
             // Brand: Sent = Requests sent to factories + Material orders placed with suppliers
-            var sentRequests = await _context.ManufacturingRequests
+            var sentReqRows = await _context.ManufacturingRequests
                 .AsNoTracking()
                 .Include(r => r.FactoryOrganization)
                 .Where(r => r.BrandOrganizationId == orgId)
                 .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new SentReceivedItemViewModel
+                .Select(r => new
                 {
-                    Id = r.Id,
-                    WorkflowType = "ManufacturingRequest",
-                    Title = r.ProductType,
-                    CounterpartyRole = "Factory",
+                    r.Id,
+                    r.ProductType,
                     CounterpartyName = r.FactoryOrganization.Name,
-                    CreatedAt = r.CreatedAt,
-                    Status = r.Status.ToString(),
-                    FormattedAmount = $"{r.CurrentOfferPrice:N2} EGP / unit ({r.Quantity} units)",
-                    DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
-                    RequiresAction = r.Status == ManufacturingRequestStatus.CounterOffered,
-                    ActionPrompt = r.Status == ManufacturingRequestStatus.CounterOffered ? "Counter-Offer Received: Review & Respond" : null
+                    r.CreatedAt,
+                    r.Status,
+                    r.CurrentOfferPrice
                 })
                 .ToListAsync();
 
-            var sentOrders = await _context.MaterialOrders
+            var sentRequests = sentReqRows.Select(r => new SentReceivedItemViewModel
+            {
+                Id = r.Id,
+                WorkflowType = "ManufacturingRequest",
+                Title = r.ProductType,
+                CounterpartyRole = _L.Role("Factory"),
+                CounterpartyName = r.CounterpartyName,
+                CreatedAt = r.CreatedAt,
+                Status = r.Status.ToString(),
+                FormattedAmount = $"{r.CurrentOfferPrice:N2} {_L["Common_Egp"]}",
+                DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
+                RequiresAction = r.Status == ManufacturingRequestStatus.CounterOffered,
+                ActionPrompt = r.Status == ManufacturingRequestStatus.CounterOffered ? _L["Dash_PromptCounter"] : null
+            }).ToList();
+
+            var sentOrderRows = await _context.MaterialOrders
                 .AsNoTracking()
                 .Include(o => o.SupplierOrganization)
                 .Where(o => o.BuyerOrganizationId == orgId)
                 .OrderByDescending(o => o.CreatedAt)
-                .Select(o => new SentReceivedItemViewModel
+                .Select(o => new
                 {
-                    Id = o.Id,
-                    WorkflowType = "MaterialOrder",
-                    Title = $"Material Order #{o.Id}",
-                    CounterpartyRole = "Supplier",
+                    o.Id,
                     CounterpartyName = o.SupplierOrganization.Name,
-                    CreatedAt = o.CreatedAt,
-                    Status = o.Status.ToString(),
-                    FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                    DetailsUrl = $"/Orders/Details/{o.Id}",
-                    RequiresAction = false
+                    o.CreatedAt,
+                    o.Status,
+                    o.TotalAmount
                 })
                 .ToListAsync();
+
+            var sentOrders = sentOrderRows.Select(o => new SentReceivedItemViewModel
+            {
+                Id = o.Id,
+                WorkflowType = "MaterialOrder",
+                Title = _L["Ord_OrderTitle", o.Id],
+                CounterpartyRole = _L.Role("Supplier"),
+                CounterpartyName = o.CounterpartyName,
+                CreatedAt = o.CreatedAt,
+                Status = o.Status.ToString(),
+                FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+                DetailsUrl = $"/Orders/Details/{o.Id}",
+                RequiresAction = false
+            }).ToList();
 
             hubModel.SentItems = sentRequests.Concat(sentOrders)
                 .OrderByDescending(i => i.CreatedAt)
                 .ToList();
 
-            // Brand does not receive initial requests, but receives counter-offers which are highlighted in Sent
             hubModel.ReceivedItems = sentRequests.Where(r => r.RequiresAction).ToList();
         }
         else if (User.IsInRole("Factory"))
         {
-            // Factory: Received = Manufacturing requests from brands; Sent = Material orders placed with suppliers
-            var receivedRequests = await _context.ManufacturingRequests
+            var recReqRows = await _context.ManufacturingRequests
                 .AsNoTracking()
                 .Include(r => r.BrandOrganization)
                 .Where(r => r.FactoryOrganizationId == orgId)
                 .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new SentReceivedItemViewModel
+                .Select(r => new
                 {
-                    Id = r.Id,
-                    WorkflowType = "ManufacturingRequest",
-                    Title = r.ProductType,
-                    CounterpartyRole = "Brand",
+                    r.Id,
+                    r.ProductType,
                     CounterpartyName = r.BrandOrganization.Name,
-                    CreatedAt = r.CreatedAt,
-                    Status = r.Status.ToString(),
-                    FormattedAmount = $"{r.CurrentOfferPrice:N2} EGP / unit ({r.Quantity} units)",
-                    DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
-                    RequiresAction = r.Status == ManufacturingRequestStatus.PendingApproval,
-                    ActionPrompt = r.Status == ManufacturingRequestStatus.PendingApproval ? "New Request: Review & Propose Price" : null
+                    r.CreatedAt,
+                    r.Status,
+                    r.CurrentOfferPrice
                 })
                 .ToListAsync();
 
-            var sentOrders = await _context.MaterialOrders
+            var receivedRequests = recReqRows.Select(r => new SentReceivedItemViewModel
+            {
+                Id = r.Id,
+                WorkflowType = "ManufacturingRequest",
+                Title = r.ProductType,
+                CounterpartyRole = _L.Role("Brand"),
+                CounterpartyName = r.CounterpartyName,
+                CreatedAt = r.CreatedAt,
+                Status = r.Status.ToString(),
+                FormattedAmount = $"{r.CurrentOfferPrice:N2} {_L["Common_Egp"]}",
+                DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
+                RequiresAction = r.Status == ManufacturingRequestStatus.PendingApproval,
+                ActionPrompt = r.Status == ManufacturingRequestStatus.PendingApproval ? _L["Dash_PromptNewReq"] : null
+            }).ToList();
+
+            var sentOrderRows = await _context.MaterialOrders
                 .AsNoTracking()
                 .Include(o => o.SupplierOrganization)
                 .Where(o => o.BuyerOrganizationId == orgId)
                 .OrderByDescending(o => o.CreatedAt)
-                .Select(o => new SentReceivedItemViewModel
+                .Select(o => new
                 {
-                    Id = o.Id,
-                    WorkflowType = "MaterialOrder",
-                    Title = $"Material Order #{o.Id}",
-                    CounterpartyRole = "Supplier",
+                    o.Id,
                     CounterpartyName = o.SupplierOrganization.Name,
-                    CreatedAt = o.CreatedAt,
-                    Status = o.Status.ToString(),
-                    FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                    DetailsUrl = $"/Orders/Details/{o.Id}",
-                    RequiresAction = false
+                    o.CreatedAt,
+                    o.Status,
+                    o.TotalAmount
                 })
                 .ToListAsync();
+
+            var sentOrders = sentOrderRows.Select(o => new SentReceivedItemViewModel
+            {
+                Id = o.Id,
+                WorkflowType = "MaterialOrder",
+                Title = _L["Ord_OrderTitle", o.Id],
+                CounterpartyRole = _L.Role("Supplier"),
+                CounterpartyName = o.CounterpartyName,
+                CreatedAt = o.CreatedAt,
+                Status = o.Status.ToString(),
+                FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+                DetailsUrl = $"/Orders/Details/{o.Id}",
+                RequiresAction = false
+            }).ToList();
 
             hubModel.ReceivedItems = receivedRequests;
             hubModel.SentItems = sentOrders;
         }
         else if (User.IsInRole("Supplier"))
         {
-            // Supplier: Received = Material orders from buyers
-            var receivedOrders = await _context.MaterialOrders
+            var recOrderRows = await _context.MaterialOrders
                 .AsNoTracking()
                 .Include(o => o.BuyerOrganization)
                 .Where(o => o.SupplierOrganizationId == orgId)
                 .OrderByDescending(o => o.CreatedAt)
-                .Select(o => new SentReceivedItemViewModel
+                .Select(o => new
                 {
-                    Id = o.Id,
-                    WorkflowType = "MaterialOrder",
-                    Title = $"Material Order #{o.Id}",
-                    CounterpartyRole = "Buyer",
+                    o.Id,
                     CounterpartyName = o.BuyerOrganization.Name,
-                    CreatedAt = o.CreatedAt,
-                    Status = o.Status.ToString(),
-                    FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                    DetailsUrl = $"/Orders/Details/{o.Id}",
-                    RequiresAction = o.Status == MaterialOrderStatus.PendingReview,
-                    ActionPrompt = o.Status == MaterialOrderStatus.PendingReview ? "Pending Stock Confirmation" : null
+                    o.CreatedAt,
+                    o.Status,
+                    o.TotalAmount
                 })
                 .ToListAsync();
+
+            var receivedOrders = recOrderRows.Select(o => new SentReceivedItemViewModel
+            {
+                Id = o.Id,
+                WorkflowType = "MaterialOrder",
+                Title = _L["Ord_OrderTitle", o.Id],
+                CounterpartyRole = _L.Role("Buyer"),
+                CounterpartyName = o.CounterpartyName,
+                CreatedAt = o.CreatedAt,
+                Status = o.Status.ToString(),
+                FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+                DetailsUrl = $"/Orders/Details/{o.Id}",
+                RequiresAction = o.Status == MaterialOrderStatus.PendingReview,
+                ActionPrompt = o.Status == MaterialOrderStatus.PendingReview ? _L["Dash_PromptPendingOrder"] : null
+            }).ToList();
 
             hubModel.ReceivedItems = receivedOrders;
             hubModel.SentItems = new List<SentReceivedItemViewModel>();
@@ -281,47 +317,66 @@ public class DashboardController : Controller
                               o.Status == MaterialOrderStatus.Dispatched));
 
         // Recent 5 activity items (Requests + Orders)
-        var recentRequests = await _context.ManufacturingRequests
+        var recentReqRows = await _context.ManufacturingRequests
             .AsNoTracking()
             .Include(r => r.FactoryOrganization)
             .Where(r => r.BrandOrganizationId == orgId)
             .OrderByDescending(r => r.CreatedAt)
             .Take(5)
-            .Select(r => new SentReceivedItemViewModel
+            .Select(r => new
             {
-                Id = r.Id,
-                WorkflowType = "ManufacturingRequest",
-                Title = r.ProductType,
-                CounterpartyRole = "Factory",
+                r.Id,
+                r.ProductType,
                 CounterpartyName = r.FactoryOrganization.Name,
-                CreatedAt = r.CreatedAt,
-                Status = r.Status.ToString(),
-                FormattedAmount = $"{r.CurrentOfferPrice:N2} EGP",
-                DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
-                RequiresAction = r.Status == ManufacturingRequestStatus.CounterOffered
+                r.CreatedAt,
+                r.Status,
+                r.CurrentOfferPrice
             })
             .ToListAsync();
 
-        var recentOrders = await _context.MaterialOrders
+        var recentRequests = recentReqRows.Select(r => new SentReceivedItemViewModel
+        {
+            Id = r.Id,
+            WorkflowType = "ManufacturingRequest",
+            Title = r.ProductType,
+            CounterpartyRole = _L.Role("Factory"),
+            CounterpartyName = r.CounterpartyName,
+            CreatedAt = r.CreatedAt,
+            Status = r.Status.ToString(),
+            FormattedAmount = $"{r.CurrentOfferPrice:N2} {_L["Common_Egp"]}",
+            DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
+            RequiresAction = r.Status == ManufacturingRequestStatus.CounterOffered
+        }).ToList();
+
+        var recentOrderRows = await _context.MaterialOrders
             .AsNoTracking()
             .Include(o => o.SupplierOrganization)
             .Where(o => o.BuyerOrganizationId == orgId)
             .OrderByDescending(o => o.CreatedAt)
             .Take(5)
-            .Select(o => new SentReceivedItemViewModel
+            .Select(o => new
             {
-                Id = o.Id,
-                WorkflowType = "MaterialOrder",
-                Title = $"Material Order #{o.Id}",
-                CounterpartyRole = "Supplier",
+                o.Id,
                 CounterpartyName = o.SupplierOrganization.Name,
-                CreatedAt = o.CreatedAt,
-                Status = o.Status.ToString(),
-                FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                DetailsUrl = $"/Orders/Details/{o.Id}",
-                RequiresAction = false
+                o.CreatedAt,
+                o.Status,
+                o.TotalAmount
             })
             .ToListAsync();
+
+        var recentOrders = recentOrderRows.Select(o => new SentReceivedItemViewModel
+        {
+            Id = o.Id,
+            WorkflowType = "MaterialOrder",
+            Title = _L["Ord_OrderTitle", o.Id],
+            CounterpartyRole = _L.Role("Supplier"),
+            CounterpartyName = o.CounterpartyName,
+            CreatedAt = o.CreatedAt,
+            Status = o.Status.ToString(),
+            FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+            DetailsUrl = $"/Orders/Details/{o.Id}",
+            RequiresAction = false
+        }).ToList();
 
         var combinedActivity = recentRequests.Concat(recentOrders)
             .OrderByDescending(i => i.CreatedAt)
@@ -335,16 +390,16 @@ public class DashboardController : Controller
             Email = user.Email ?? string.Empty,
             Role = "Brand",
             Metric1Value = pendingRequestsCount,
-            Metric1Label = "Requests Awaiting Factory",
-            Metric1Subtext = "Awaiting factory response",
+            Metric1Label = _L["Dash_MetricBrand1Label"],
+            Metric1Subtext = _L["Dash_MetricBrand1Sub"],
             Metric1StatusBadge = "PendingApproval",
             Metric2Value = counterOfferedCount,
-            Metric2Label = "Counter-Offers to Review",
-            Metric2Subtext = "Requires your decision",
+            Metric2Label = _L["Dash_MetricBrand2Label"],
+            Metric2Subtext = _L["Dash_MetricBrand2Sub"],
             Metric2StatusBadge = "CounterOffered",
             Metric3Value = activeOrdersCount,
-            Metric3Label = "Active Material Orders",
-            Metric3Subtext = "Fabric & trim purchases",
+            Metric3Label = _L["Dash_MetricBrand3Label"],
+            Metric3Subtext = _L["Dash_MetricBrand3Sub"],
             Metric3StatusBadge = "Active",
             UnreadNotificationsCount = unreadCount,
             RecentActivity = combinedActivity
@@ -375,47 +430,66 @@ public class DashboardController : Controller
                               o.Status == MaterialOrderStatus.Dispatched));
 
         // Recent 5 activity items
-        var recentRequests = await _context.ManufacturingRequests
+        var recentReqRows = await _context.ManufacturingRequests
             .AsNoTracking()
             .Include(r => r.BrandOrganization)
             .Where(r => r.FactoryOrganizationId == orgId)
             .OrderByDescending(r => r.CreatedAt)
             .Take(5)
-            .Select(r => new SentReceivedItemViewModel
+            .Select(r => new
             {
-                Id = r.Id,
-                WorkflowType = "ManufacturingRequest",
-                Title = r.ProductType,
-                CounterpartyRole = "Brand",
+                r.Id,
+                r.ProductType,
                 CounterpartyName = r.BrandOrganization.Name,
-                CreatedAt = r.CreatedAt,
-                Status = r.Status.ToString(),
-                FormattedAmount = $"{r.CurrentOfferPrice:N2} EGP",
-                DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
-                RequiresAction = r.Status == ManufacturingRequestStatus.PendingApproval
+                r.CreatedAt,
+                r.Status,
+                r.CurrentOfferPrice
             })
             .ToListAsync();
 
-        var recentOrders = await _context.MaterialOrders
+        var recentRequests = recentReqRows.Select(r => new SentReceivedItemViewModel
+        {
+            Id = r.Id,
+            WorkflowType = "ManufacturingRequest",
+            Title = r.ProductType,
+            CounterpartyRole = _L.Role("Brand"),
+            CounterpartyName = r.CounterpartyName,
+            CreatedAt = r.CreatedAt,
+            Status = r.Status.ToString(),
+            FormattedAmount = $"{r.CurrentOfferPrice:N2} {_L["Common_Egp"]}",
+            DetailsUrl = $"/ManufacturingRequests/Details/{r.Id}",
+            RequiresAction = r.Status == ManufacturingRequestStatus.PendingApproval
+        }).ToList();
+
+        var recentOrderRows = await _context.MaterialOrders
             .AsNoTracking()
             .Include(o => o.SupplierOrganization)
             .Where(o => o.BuyerOrganizationId == orgId)
             .OrderByDescending(o => o.CreatedAt)
             .Take(5)
-            .Select(o => new SentReceivedItemViewModel
+            .Select(o => new
             {
-                Id = o.Id,
-                WorkflowType = "MaterialOrder",
-                Title = $"Material Order #{o.Id}",
-                CounterpartyRole = "Supplier",
+                o.Id,
                 CounterpartyName = o.SupplierOrganization.Name,
-                CreatedAt = o.CreatedAt,
-                Status = o.Status.ToString(),
-                FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                DetailsUrl = $"/Orders/Details/{o.Id}",
-                RequiresAction = false
+                o.CreatedAt,
+                o.Status,
+                o.TotalAmount
             })
             .ToListAsync();
+
+        var recentOrders = recentOrderRows.Select(o => new SentReceivedItemViewModel
+        {
+            Id = o.Id,
+            WorkflowType = "MaterialOrder",
+            Title = _L["Ord_OrderTitle", o.Id],
+            CounterpartyRole = _L.Role("Supplier"),
+            CounterpartyName = o.CounterpartyName,
+            CreatedAt = o.CreatedAt,
+            Status = o.Status.ToString(),
+            FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+            DetailsUrl = $"/Orders/Details/{o.Id}",
+            RequiresAction = false
+        }).ToList();
 
         var combinedActivity = recentRequests.Concat(recentOrders)
             .OrderByDescending(i => i.CreatedAt)
@@ -429,16 +503,16 @@ public class DashboardController : Controller
             Email = user.Email ?? string.Empty,
             Role = "Factory",
             Metric1Value = pendingReviewCount,
-            Metric1Label = "Requests to Review",
-            Metric1Subtext = "New production proposals",
+            Metric1Label = _L["Dash_MetricFactory1Label"],
+            Metric1Subtext = _L["Dash_MetricFactory1Sub"],
             Metric1StatusBadge = "PendingApproval",
             Metric2Value = openNegotiationsCount,
-            Metric2Label = "Open Negotiations",
-            Metric2Subtext = "Counter-offers in discussion",
+            Metric2Label = _L["Dash_MetricFactory2Label"],
+            Metric2Subtext = _L["Dash_MetricFactory2Sub"],
             Metric2StatusBadge = "CounterOffered",
             Metric3Value = ordersPlacedCount,
-            Metric3Label = "Material Orders Placed",
-            Metric3Subtext = "Fabric sourcing orders",
+            Metric3Label = _L["Dash_MetricFactory3Label"],
+            Metric3Subtext = _L["Dash_MetricFactory3Sub"],
             Metric3StatusBadge = "Active",
             UnreadNotificationsCount = unreadCount,
             RecentActivity = combinedActivity
@@ -468,26 +542,35 @@ public class DashboardController : Controller
                               o.Status == MaterialOrderStatus.Dispatched));
 
         // Recent 5 activity items (Received Material Orders)
-        var recentOrders = await _context.MaterialOrders
+        var recentOrderRows = await _context.MaterialOrders
             .AsNoTracking()
             .Include(o => o.BuyerOrganization)
             .Where(o => o.SupplierOrganizationId == orgId)
             .OrderByDescending(o => o.CreatedAt)
             .Take(5)
-            .Select(o => new SentReceivedItemViewModel
+            .Select(o => new
             {
-                Id = o.Id,
-                WorkflowType = "MaterialOrder",
-                Title = $"Material Order #{o.Id}",
-                CounterpartyRole = "Buyer",
+                o.Id,
                 CounterpartyName = o.BuyerOrganization.Name,
-                CreatedAt = o.CreatedAt,
-                Status = o.Status.ToString(),
-                FormattedAmount = $"{o.TotalAmount:N2} EGP",
-                DetailsUrl = $"/Orders/Details/{o.Id}",
-                RequiresAction = o.Status == MaterialOrderStatus.PendingReview
+                o.CreatedAt,
+                o.Status,
+                o.TotalAmount
             })
             .ToListAsync();
+
+        var recentOrders = recentOrderRows.Select(o => new SentReceivedItemViewModel
+        {
+            Id = o.Id,
+            WorkflowType = "MaterialOrder",
+            Title = _L["Ord_OrderTitle", o.Id],
+            CounterpartyRole = _L.Role("Buyer"),
+            CounterpartyName = o.CounterpartyName,
+            CreatedAt = o.CreatedAt,
+            Status = o.Status.ToString(),
+            FormattedAmount = $"{o.TotalAmount:N2} {_L["Common_Egp"]}",
+            DetailsUrl = $"/Orders/Details/{o.Id}",
+            RequiresAction = o.Status == MaterialOrderStatus.PendingReview
+        }).ToList();
 
         return new RoleDashboardViewModel
         {
@@ -496,16 +579,16 @@ public class DashboardController : Controller
             Email = user.Email ?? string.Empty,
             Role = "Supplier",
             Metric1Value = activeListingsCount,
-            Metric1Label = "Active Material Listings",
-            Metric1Subtext = "Published in catalog",
+            Metric1Label = _L["Dash_MetricSupplier1Label"],
+            Metric1Subtext = _L["Dash_MetricSupplier1Sub"],
             Metric1StatusBadge = "Catalog",
             Metric2Value = pendingOrdersCount,
-            Metric2Label = "Orders to Review",
-            Metric2Subtext = "Awaiting stock confirmation",
+            Metric2Label = _L["Dash_MetricSupplier2Label"],
+            Metric2Subtext = _L["Dash_MetricSupplier2Sub"],
             Metric2StatusBadge = "PendingReview",
             Metric3Value = confirmedOrdersCount,
-            Metric3Label = "Active Fulfillments",
-            Metric3Subtext = "Confirmed & in transit",
+            Metric3Label = _L["Dash_MetricSupplier3Label"],
+            Metric3Subtext = _L["Dash_MetricSupplier3Sub"],
             Metric3StatusBadge = "Active",
             UnreadNotificationsCount = unreadCount,
             RecentActivity = recentOrders

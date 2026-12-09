@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.1 | Owner: P1 | Status: DONE
-// What exists: Login ViewModel for user sign-in with email, password, and persistent cookie options
-// What is left: none
-// Depends on:  none
-// Used by:     AccountController, Views/Account/Login.cshtml
-// How to test: Sign in with valid credentials; verify validation triggers on empty/invalid inputs
-// Notes:       Used by Brand, Factory, Supplier, and seeded Admin
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 
 namespace SILA.Web.Models.ViewModels.Account;

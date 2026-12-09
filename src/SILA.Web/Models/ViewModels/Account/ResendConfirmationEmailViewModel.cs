@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.1 | Owner: P1 | Status: DONE
-// What exists: ViewModel for requesting a new account verification email
-// What is left: none
-// Depends on:  none
-// Used by:     AccountController, Views/Account/ResendConfirmationEmail.cshtml
-// How to test: Submit email to request a new verification token link
-// Notes:       Email is only for account verification (D-04)
-// ═══════════════════════════════════════════════════════
-
 using System.ComponentModel.DataAnnotations;
 
 namespace SILA.Web.Models.ViewModels.Account;

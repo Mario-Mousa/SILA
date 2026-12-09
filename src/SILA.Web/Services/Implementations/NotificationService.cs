@@ -1,14 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T2.4 | Owner: P4 | Status: DONE
-// What exists: Implemented NotificationService for persistent in-app notifications and unread alert counts
-// What is left: // TODO(T3.2): Dispatch notifications on MaterialOrder placement, confirmation, rejection, dispatch, delivery
-//               // TODO(T3.3): Dispatch notifications on ManufacturingRequest creation, offer, counter-offer, revision, acceptance
-// Depends on:  T1.1 (Notification entity, ApplicationUser), T1.2 (INotificationService)
-// Used by:     T2.2, T2.4, T3.2, T3.3, T3.4, NotificationsController
-// How to test: Create notification, query user notifications, verify unread count decrements on mark as read
-// Notes:       BR-10: In-app notifications only (email is strictly for account verification per D-04)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
@@ -17,7 +6,7 @@ using SILA.Web.Services.Interfaces;
 namespace SILA.Web.Services.Implementations;
 
 /// <summary>
-/// Service implementation for managing in-app notifications and unread alert counts (BR-10).
+/// Service implementation for managing in-app notifications and unread alert counts.
 /// </summary>
 public class NotificationService : INotificationService
 {
