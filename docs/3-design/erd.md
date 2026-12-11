@@ -1,9 +1,8 @@
 # SILA (صِلة) — Entity Relationship Diagram (ERD)
 
 > **Document:** Entity Relationship Diagram (Conceptual, Logical & Physical Relationships)  
-> **Task:** T1.1 | **Owner:** P2 (Database Engineer)  
-> **Status:** APPROVED & MATCHED TO CODE (ApplicationDbContext v1)  
-> **Last Updated:** 29 October 2026  
+> **Status:** Verified & Synced to Code (`ApplicationDbContext` + `AddSubscriptionsAndUpgradeRequests` Migration)  
+> **Entities:** 11 Custom SILA Domain Tables + ASP.NET Core Identity Tables  
 
 ---
 
@@ -30,6 +29,7 @@ erDiagram
     APPLICATION_USER ||--o{ STATUS_HISTORY : "changed by"
 
     ORGANIZATION ||--o{ VERIFICATION_DOCUMENT : "submits"
+    ORGANIZATION ||--o{ SUBSCRIPTION_UPGRADE_REQUEST : "requests tier upgrade"
     ORGANIZATION ||--o{ MATERIAL_LISTING : "supplies (as Supplier)"
     ORGANIZATION ||--o{ MATERIAL_ORDER : "places (as Buyer)"
     ORGANIZATION ||--o{ MATERIAL_ORDER : "fulfills (as Supplier)"
@@ -68,8 +68,22 @@ erDiagram
         string Address "Factory only"
         int VerificationStatus "Enum: 1=Unverified, 2=PendingReview, 3=Verified, 4=Rejected"
         string VerificationNote
+        int SubscriptionPlan "Enum: 0=Free (Default), 1=Pro, 2=Enterprise (Indexed)"
+        datetime SubscriptionExpiresAt "Nullable UTC expiry for paid tiers"
         datetime CreatedAt
         datetime UpdatedAt
+    }
+
+    SUBSCRIPTION_UPGRADE_REQUEST {
+        int Id PK
+        int OrganizationId FK "Composite Index with Status"
+        int RequestedPlan "Enum: 1=Pro, 2=Enterprise"
+        int Status "Enum: 1=Pending, 2=Approved, 3=Rejected"
+        string PaymentReference "InstaPay / Bank transfer ref"
+        string Note "Optional user note"
+        string AdminNote "Required on rejection"
+        datetime CreatedAt
+        datetime ReviewedAt "Nullable UTC decision timestamp"
     }
 
     VERIFICATION_DOCUMENT {
@@ -184,6 +198,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `AspNetUsers` | `Organizations` | 1 — 0..1 | `Organizations.OwnerUserId` | **RESTRICT** | Each user account owns exactly one business profile; organization cannot be orphaned. |
 | `Organizations` | `VerificationDocuments` | 1 — 0..* | `VerificationDocuments.OrganizationId` | **RESTRICT** | Proof documents submitted during verification review. |
+| `Organizations` | `SubscriptionUpgradeRequests` | 1 — 0..* | `SubscriptionUpgradeRequests.OrganizationId` | **RESTRICT** | Freemium tier upgrade requests (InstaPay / bank reference) reviewed by Admin. |
 | `Organizations` | `MaterialListings` | 1 — 0..* | `MaterialListings.SupplierOrganizationId` | **RESTRICT** | Material catalog listings owned by a Supplier organization. |
 | `Organizations` | `MaterialOrders` | 1 — 0..* | `MaterialOrders.BuyerOrganizationId` | **RESTRICT** | Orders submitted by a Buyer (Brand or Factory). |
 | `Organizations` | `MaterialOrders` | 1 — 0..* | `MaterialOrders.SupplierOrganizationId` | **RESTRICT** | Orders fulfilled by a Supplier. All lines must belong to this supplier (BR-02). |

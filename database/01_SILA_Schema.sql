@@ -574,3 +574,76 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    ALTER TABLE [Organizations] ADD [SubscriptionExpiresAt] datetime2 NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    ALTER TABLE [Organizations] ADD [SubscriptionPlan] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    CREATE TABLE [SubscriptionUpgradeRequests] (
+        [Id] int NOT NULL IDENTITY,
+        [OrganizationId] int NOT NULL,
+        [RequestedPlan] int NOT NULL,
+        [Status] int NOT NULL,
+        [PaymentReference] nvarchar(100) NOT NULL,
+        [Note] nvarchar(500) NULL,
+        [AdminNote] nvarchar(500) NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ReviewedAt] datetime2 NULL,
+        CONSTRAINT [PK_SubscriptionUpgradeRequests] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_SubscriptionUpgradeRequests_Organizations_OrganizationId] FOREIGN KEY ([OrganizationId]) REFERENCES [Organizations] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    CREATE INDEX [IX_Organizations_SubscriptionPlan] ON [Organizations] ([SubscriptionPlan]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    CREATE INDEX [IX_SubscriptionUpgradeRequests_OrganizationId_Status] ON [SubscriptionUpgradeRequests] ([OrganizationId], [Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    CREATE INDEX [IX_SubscriptionUpgradeRequests_Status] ON [SubscriptionUpgradeRequests] ([Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211145948_AddSubscriptionsAndUpgradeRequests'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261211145948_AddSubscriptionsAndUpgradeRequests', N'10.0.14');
+END;
+
+COMMIT;
+GO
+

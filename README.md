@@ -1,267 +1,137 @@
-<!--
-  ═══════════ HANDOFF ═══════════════════════════════════
-  Task:        T4.2 | Owner: P1 | Status: DONE
-  What exists: Professional, comprehensive, production-ready README for SILA B2B platform with full setup guide, seeded accounts, workflows, and demo instructions
-  What is left: // TODO(T4.4): P2 links final documentation assets and presentation decks
-  Depends on:  All Phase 1, Phase 2, Phase 3, and Phase 4 implementations
-  Used by:     DEPI evaluation committee, developers, testers, new contributors
-  How to test: Follow Section 3 step-by-step on a clean clone to restore, migrate, seed, and run the project
-  Notes:       Part 0 Compliance: All accounts and passwords listed are strictly for local development and academic evaluation.
-  ═══════════════════════════════════════════════════════
--->
+# SILA (صِلة) — Egypt's Unified B2B Apparel Supply-Chain OS
 
-# SILA (صِلة) — B2B Egyptian Fashion Supply Chain Platform
+[![DEPI Track](https://img.shields.io/badge/DEPI-Full_Stack_.NET-153D35?style=for-the-badge)](https://depi.gov.eg)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![EF Core 10](https://img.shields.io/badge/EF_Core-10.0-512BD4?style=for-the-badge)](https://learn.microsoft.com/ef/)
+[![SQL Server 2022](https://img.shields.io/badge/SQL_Server-2022-CC292B?style=for-the-badge)](https://www.microsoft.com/sql-server)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Swagger OpenAPI](https://img.shields.io/badge/Swagger-OpenAPI_3.0-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](http://localhost:8080/swagger)
+[![Tests](https://img.shields.io/badge/xUnit_Tests-38%2F38_Passing-15803D?style=for-the-badge)](#running-automated-tests-38--38)
 
-[![.NET 10.0](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
-[![Entity Framework Core](https://img.shields.io/badge/EF_Core-10.0-512BD4?logo=csharp&logoColor=white)](https://learn.microsoft.com/ef/)
-[![SQL Server](https://img.shields.io/badge/Database-SQL_Server_2022-CC292B?logo=microsoft-sql-server&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Bootstrap 5](https://img.shields.io/badge/Frontend-Bootstrap_5.3-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![License: Academic](https://img.shields.io/badge/DEPI-Full_Stack_.NET-153D35)](https://depi.gov.eg)
+> **SILA (صِلة)** is a production-grade B2B operating system connecting verified Egyptian **Clothing Brands**, **Garment Manufacturing Factories**, and **Raw Material Suppliers** inside one bilingual (**English / Natural Egyptian Arabic RTL**), containerized ASP.NET Core 10 platform.
 
-> **SILA (صِلة)** is a specialized enterprise B2B platform tailored for the Egyptian textile and fashion manufacturing ecosystem. It bridges the gap between **Brand Owners**, **Garment Manufacturing Factories**, and **Raw Material Suppliers** into a centralized, transparent digital marketplace.
+Built as our capstone graduation project for the **Digital Egypt Pioneers Initiative (DEPI) — Full Stack .NET Track**.
 
-Developed as the capstone graduation project for the **Digital Egypt Pioneers Initiative (DEPI) — Full Stack .NET Track**.
+![SILA DEPI Executive Roadmap Infographic](docs/5-final/SILA_DEPI_Infographic.png)
 
 ---
 
-## 1. Executive Summary & Value Proposition
+## DEPI Final Deliverables Map (6 / 6 Complete)
 
-The Egyptian garment and textile industry represents one of the nation's most historic and economically vital sectors. However, procurement and contract manufacturing have traditionally suffered from fragmented communication, opaque pricing, high sourcing friction, and inventory overselling.
-
-**SILA solves these challenges through:**
-- **Verified Business Profiles**: Comprehensive verification workflow by platform administrators ensuring authentic Egyptian brands, licensed factories, and certified textile suppliers.
-- **Atomic Stock Management**: Zero overselling guarantee with single-transaction stock deductions and optimistic concurrency control (**BR-03**).
-- **Two Independent Core Workflows**: Clear architectural separation between physical **Material Orders** and multi-round **Manufacturing Requests**.
-- **Enterprise Audit Trail**: Append-only status histories and in-app realtime notifications on every state transition.
-
----
-
-## 2. Technology Stack & Architectural Principles
-
-| Layer | Technologies & Frameworks | Key Highlights |
-|---|---|---|
-| **Runtime & Framework** | C# 14 / **.NET 10.0** / ASP.NET Core MVC | High-performance, cross-platform web application |
-| **Data Access & ORM** | **Entity Framework Core 10.0** (Code-First) | Strongly-typed migrations, `RowVersion` concurrency tokens, check constraints |
-| **Database Engine** | **Microsoft SQL Server** (LocalDB / Express / Azure SQL) | Relational integrity, ACID transactions, isolated test databases |
-| **Security & Auth** | **ASP.NET Core Identity** | PBKDF2 hashed passwords, role-based security (`Admin`, `Brand`, `Factory`, `Supplier`), record-level ownership (**BR-07**) |
-| **Frontend & UI** | **Razor Views**, HTML5, CSS3, JavaScript, **Bootstrap 5.3** | Custom design tokens (Forest `#153D35`, Sand `#F5F1E9`, Clay `#C66B4E`), responsive across 1920×1080, 1366×768, and 768×1024 |
-| **Testing & Quality** | **xUnit**, Entity Framework Core, SQL Server LocalDB | 35 comprehensive domain, controller, authorization, business rule, and concurrency test cases |
+| # | DEPI Requirement | Location in Repository | Highlights |
+|---|---|---|---|
+| **1** | **Source Code** (Frontend + Backend + Tests + Docker) | [`src/SILA.Web/`](src/SILA.Web) · [`tests/SILA.Tests/`](tests/SILA.Tests) · [`docker-compose.yml`](docker-compose.yml) | ASP.NET Core 10 MVC + REST APIs, 10 Scoped Services, Bilingual EN/AR RTL (988 keys), 38/38 passing xUnit tests, 0 C# compiler warnings. |
+| **2** | **Database Files** (Migrations, SQL Scripts & ERD) | [`database/01_SILA_Schema.sql`](database/01_SILA_Schema.sql) · [`src/SILA.Web/Data/Migrations/`](src/SILA.Web/Data/Migrations) · [`docs/3-design/erd.md`](docs/3-design/erd.md) | Idempotent T-SQL script, EF Core migrations (incl. `AddSubscriptionsAndUpgradeRequests`), verification queries, and 11-entity Mermaid ERD. |
+| **3** | **Project Documentation (PDF)** | [`docs/5-final/SILA_Project_Documentation.pdf`](docs/5-final/SILA_Project_Documentation.pdf) | Complete project overview, problem, Freemium monetization, architecture, 3-layer concurrency shield, Docker deployment, and test evidence. |
+| **4** | **API Documentation** | [`docs/5-final/api-documentation.md`](docs/5-final/api-documentation.md) · [`docs/5-final/SILA_API_Documentation.pdf`](docs/5-final/SILA_API_Documentation.pdf) | Live `/swagger` OpenAPI 3.0 reference (all 9 REST endpoints + exact JSON DTOs) and full MVC route map. |
+| **5** | **README.md** | [`README.md`](README.md) *(this file)* | Architecture, monetization, Docker & local setup guides, seeded accounts, and repository index. |
+| **6** | **Presentation & DEPI Infographic** | [`docs/presentation/index.html`](docs/presentation/index.html) · [`docs/5-final/SILA_Presentation.pptx`](docs/5-final/SILA_Presentation.pptx) · [`docs/5-final/SILA_DEPI_Infographic.png`](docs/5-final/SILA_DEPI_Infographic.png) | 10-slide 3D interactive web deck (100% offline) + synced PowerPoint `.pptx` (with real screenshots & Arabic speaker notes) + 2560×1440 DEPI Roadmap Infographic (`.png`, `.pdf`, `.pptx`). |
 
 ---
 
-## 3. Getting Started from a Clean Clone
+## Core Capabilities & Business Model
 
-### 3.1 Prerequisites
-Ensure the following tools are installed on your machine:
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (verify with `dotnet --version`).
-- **Microsoft SQL Server** (SQL Server 2019/2022, SQL Server Express, or `(localdb)\mssqllocaldb`).
-- **EF Core Global Tool** (Install via: `dotnet tool install --global dotnet-ef`).
-- Modern Web Browser (Google Chrome, Microsoft Edge, or Mozilla Firefox).
+### 1. Dual B2B Supply-Chain Workflows
+- **Raw Material Orders (`Brand` / `Factory` → `Supplier`):** Browse 61 seeded Egyptian fabrics/trims in EGP, place single-supplier orders with frozen price/name/unit snapshots (`MaterialOrderLine`), and guarantee zero overselling via our **3-Layer Anti-Overselling Shield**:
+  1. Atomic EF Core database transaction (`BeginTransactionAsync`) in `MaterialOrderService.ConfirmOrderAsync`.
+  2. SQL Server optimistic concurrency token (`MaterialListing.RowVersion`) catching `DbUpdateConcurrencyException`.
+  3. Database-level constraint `CK_MaterialListing_AvailableQuantity_NonNegative` (`[AvailableQuantity] >= 0`).
+- **Manufacturing Requests & Multi-Round Negotiation (`Brand` → `Factory`):** Structured garment briefs with full round-by-round counter-offers (`RequestOffer`), isolated completely from raw-material stock.
+- **Legal Trust & Governance (`Admin`):** Mandatory verification document review (Commercial Register / Tax Card) before protected marketplace actions unlock, backed by append-only `StatusHistory` and in-app `Notification` alerts.
 
-### 3.2 Step-by-Step Installation & Setup
+### 2. Freemium SaaS Monetization (Built for Egyptian B2B)
+Instead of per-order commissions (which trigger offline disintermediation), SILA monetizes growth and top-of-directory visibility:
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Mario-Mousa/SILA.git
-   cd SILA
-   ```
+| Tier | Monthly Price | Active Listings / Open RFQs | Search Priority | Trust Badge |
+|---|---:|---|---|---|
+| **Free** | `0 EGP` | Max **3** active listings or **3** open RFQs | Standard | — |
+| **PRO** | `499 EGP` | **Unlimited** | Priority above Free | Golden **`★ PRO`** |
+| **Enterprise** | `1,299 EGP` | **Unlimited** | **#1 Top** above Pro & Free | **`Enterprise`** |
 
-2. **Restore dependencies:**
-   ```bash
-   dotnet restore src/SILA.sln
-   ```
+- Quotas are enforced inside the **Service Layer** (`MaterialListingService` & `ManufacturingRequestService` via `QuotaExceededException`), never bypassable from UI or API.
+- **Local Egyptian Upgrade Flow:** Users track usage via a live progress bar on `/Pricing`, submit an **InstaPay / Bank Transfer** reference number, and Admins approve/reject with one click on `/Admin?tab=upgrades` — activating the tier for 30 days and dispatching an instant notification.
 
-3. **Apply Database Migrations:**
-   ```bash
-   dotnet ef database update --project src/SILA.Web
-   ```
-   *Note: This creates the `SilaDb` database in your local SQL Server instance and executes all schema migrations.*
-
-4. **Launch the Application:**
-   ```bash
-   dotnet run --project src/SILA.Web
-   ```
-
-5. **Access SILA in Your Browser:**
-   - **HTTP URL**: [`http://localhost:5093`](http://localhost:5093)
-   - **HTTPS URL**: [`https://localhost:7246`](https://localhost:7246)
-
-*Upon initial startup in the `Development` environment, the built-in `DbSeeder` automatically initializes all Identity roles, 7 verified business organizations, 50+ raw material catalog listings, and realistic orders/requests.*
+### 3. Bilingual EN / Natural Egyptian Arabic + Full RTL
+- Custom Singleton `JsonLocalizationStore` (`988` translation keys across `en.json` and `ar.json`) with instant navbar toggle and `<html dir="rtl" lang="ar">` layout mirroring.
+- Numeric formatting stays locked to `en` while UI culture switches between `en` and `ar`, preventing decimal `FormatException` issues across forms.
 
 ---
 
-## 4. Default Seeded Accounts (For Evaluation & Demo)
+## Architecture & Verified Tech Stack
 
-All seeded accounts come pre-configured with confirmed emails and verified organizational status:
-
-| Role | Email Address | Password | Contact Person | Organization Name | Location | Primary Actions in Platform |
-|---|---|---|---|---|---|---|
-| **Admin** | `admin@sila.com` | `Admin@123456` | Platform Admin | **SILA Operations** | Cairo | Review verification documents, approve/reject organizations |
-| **Brand Owner** | `brand1@sila.com` | `Brand@123456` | Ahmed Mansour | **Nile Chic Apparel** | Cairo | Browse materials, order fabrics, submit manufacturing requests |
-| **Brand Owner** | `brand2@sila.com` | `Brand@123456` | Laila El-Gohary | **Lotus Haute Couture** | Giza | Negotiate offer rounds with factories, track incoming deliveries |
-| **Factory Owner**| `factory1@sila.com`| `Factory@123456`| Mahmoud Soliman | **Delta Garments Co.** | 10th of Ramadan | Review requests, submit counter-offers, purchase raw materials |
-| **Factory Owner**| `factory2@sila.com`| `Factory@123456`| Nader El-Sayed | **Alex Modern Garments**| Borg El Arab | Manage production queue, negotiate request pricing |
-| **Supplier** | `supplier1@sila.com`| `Supplier@123456`| Mostafa Radwan | **Misr Fine Weaving** | El-Mahalla | Publish fabrics/yarns, manage stock, confirm/dispatch orders |
-| **Supplier** | `supplier2@sila.com`| `Supplier@123456`| Tarek Abdel-Rahman| **Al-Ahram Textiles** | Shubra El-Kheima| Catalog management, atomic order stock confirmation |
+**Layered Monolith (ASP.NET Core 10 MVC + OpenAPI REST API Hybrid):**
+- **Presentation:** 12 Razor MVC Controllers + 4 OpenAPI REST Controllers (`/api/health`, `/api/materials`, `/api/suppliers`, `/api/factories`, `/api/plans`) + Swagger UI (`/swagger`).
+- **Business Logic:** 10 Scoped Domain Services registered via Dependency Injection (`IMaterialOrderService`, `IMaterialListingService`, `IManufacturingRequestService`, `ISubscriptionService`, `IOwnershipService`, `IVerificationService`, `IOrganizationService`, `IStatusHistoryService`, `INotificationService`, `IEmailSender`).
+- **Security:** ASP.NET Core Identity (`.SILA.Auth` HttpOnly cookie), Role-Based Access Control (`Admin`, `Brand`, `Factory`, `Supplier`), **Anti-IDOR** record-level ownership (`IOwnershipService`), **100%** CSRF `[ValidateAntiForgeryToken]`, strict ViewModels/DTOs, and `DeleteBehavior.Restrict` + soft deactivation.
+- **Data Access:** Entity Framework Core 10 + SQL Server 2022 (`11` custom domain tables + Identity).
 
 ---
 
-## 5. The Two Independent Core Workflows
+## Quick Start
 
-SILA strictly segregates manufacturing negotiations from raw material purchasing:
+### Option 1: Docker Compose (Recommended — Zero Local SQL Setup)
 
-### Workflow A: Manufacturing Request (Brand Owner ↔ Garment Factory)
-```
-[ Brand Owner: Draft & Submit Request ] 
-                 │
-                 ▼
-     [ Status: Submitted / UnderReview ]
-                 │
-      ┌──────────┴────────────────────────┐
-      ▼                                   ▼
- [ Factory Accepts ]               [ Factory Counters ]
-      │                                   │
-      ▼                                   ▼
- [ Status: Accepted ]          [ Negotiation Rounds ]
- (Ready for Production)        (Brand Accept / Reject / Revise)
-```
-- **Rules**: Zero stock impact; multiple negotiation rounds stored with actor, proposed price, and notes (`RequestOffer`); only the sender Brand and target Factory can access the record (**BR-07**).
-
-### Workflow B: Raw Material Orders (Buyer ↔ Supplier)
-```
-[ Buyer (Brand/Factory): Browse Catalog (EGP) ]
-                       │
-                       ▼
-         [ Submit Order: PendingReview ]
-                       │
-                       ▼
-      [ Supplier Confirmation (Atomic Transaction) ]
-        ├── Re-verify stock for every order line
-        ├── Deduct AvailableQuantity (BR-03)
-        ├── Record StockMovement audit row
-        └── Transition to: Confirmed
-                       │
-                       ▼
-     [ Dispatched ] ──────▶ [ Delivered ]
-```
-- **Rules**: Exactly one Supplier per order (**BR-02**); unit prices and units snapshotted per line (**BR-04**); out-of-stock badge when stock is 0 (**BR-06**); referenced listings can never be hard-deleted (**BR-05**).
-
----
-
-## 6. Security, Configuration & Secrets Management (BR-00)
-
-SILA strictly enforces that **zero secrets or production credentials are ever committed to version control**.
-
-### 6.1 Local Development (User Secrets)
-To configure local overrides without modifying tracked files:
-```bash
-dotnet user-secrets init --project src/SILA.Web
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\\mssqllocaldb;Database=SilaDb;Trusted_Connection=True;" --project src/SILA.Web
-dotnet user-secrets set "Smtp:Password" "YourDevelopmentSmtpPassword" --project src/SILA.Web
-```
-
-### 6.2 Production Environment Variables
-In production, configuration is supplied via environment variables:
-- `ConnectionStrings__DefaultConnection`: Production SQL Server connection string.
-- `ASPNETCORE_ENVIRONMENT`: `Production`
-- `Smtp__Host`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`: SMTP transport settings.
-
-For full hosting instructions on IIS and Azure App Service, consult the [Production Deployment Guide](docs/5-final/deployment-guide.md).
-
----
-
-## 7. Testing & Quality Assurance
-
-SILA features a comprehensive test suite in `tests/SILA.Tests/` covering negative authorization, business rule validation, shared services, and multi-threaded concurrency:
+**Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with WSL2 enabled on Windows).
 
 ```bash
-# Run all automated tests
-dotnet test tests/SILA.Tests/SILA.Tests.csproj
+git clone https://github.com/Mario-Mousa/SILA.git
+cd SILA
+docker compose up --build
 ```
 
-**Key Verified Acceptance Criteria:**
-- **Negative Authorization**: Non-owners attempting to access or modify orders, listings, or requests receive HTTP 403 Forbidden (**BR-07**).
-- **Concurrency & Anti-Overselling**: Two simultaneous confirmations of 15 units against 20 available units result in exactly one success and one rejection; stock never becomes negative (**BR-03**).
-- **Listing Soft-Deactivation**: Deactivated listings remain preserved for historical orders (**BR-05**).
+- **Web Application:** `http://localhost:8080`
+- **Swagger UI (Live REST APIs):** `http://localhost:8080/swagger`
+- **Health Check:** `http://localhost:8080/api/health`
 
----
+`sila-db` (SQL Server 2022 Linux) starts with a `sqlcmd` healthcheck and persistent volume (`sila_sql_data`). Once healthy, `sila-web` automatically runs EF Core migrations (with a 10-attempt retry loop) and seeds all demo accounts, 61 fabrics, and sample `PRO` / `Free` organizations.
 
-## 8. Backup & Disaster Recovery
+### Option 2: Run Locally with .NET 10 SDK
 
-Backups are mandatory before any schema change and prior to presentations:
-- **T-SQL Backup**:
-  ```sql
-  BACKUP DATABASE [SilaDb] TO DISK = N'C:\Backups\SILA\SilaDb_PreDemo.bak' WITH INIT, COMPRESSION;
-  ```
-- **Disaster Recovery Restore**: Step-by-step restoration procedures for clean machines are detailed in the [Database Backup & Restore Guide](docs/5-final/backup-restore-guide.md).
+**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and SQL Server / LocalDB (`(localdb)\mssqllocaldb`).
 
----
-
-## 9. Live Deployment & Pre-Demo Checklist
-
-- **Live Staging URL**: `http://localhost:5093` (Local Staging) / `https://sila-b2b.azurewebsites.net` (Cloud Staging)
-- **Pre-Demo Checklist**:
-  1. [x] Clean solution build: `dotnet build src/SILA.sln` outputs 0 errors.
-  2. [x] All 35 automated domain, controller, authorization, business rule, and concurrency tests passing (`dotnet test src/SILA.sln`).
-  3. [x] Local SQL Server / LocalDB running and migrated up to date.
-  4. [x] Seed data confirmed: 7 accounts, 50+ listings, active demo requests.
-  5. [x] Browser bookmarks configured for Admin, Brand, Factory, and Supplier logins.
-  6. [x] Offline fallback ready in case of conference Wi-Fi disconnection.
-
----
-
-## 9.1 Final Graduation Deliverables Index
-
-| Deliverable | Location in Repository |
-|---|---|
-| **Source Code (Frontend & Backend)** | [`src/SILA.sln`](src/SILA.sln) & [`src/SILA.Web/`](src/SILA.Web) |
-| **Database Scripts, Migrations & ERD** | [`database/`](database/) (`01_SILA_Schema.sql`, `02_SILA_Verification_Queries.sql`), [`src/SILA.Web/Data/Migrations/`](src/SILA.Web/Data/Migrations), [`docs/3-design/erd.md`](docs/3-design/erd.md) |
-| **Project Documentation (PDF)** | [`docs/5-final/SILA_Project_Documentation.pdf`](docs/5-final/SILA_Project_Documentation.pdf) |
-| **API & Endpoints Documentation** | [`docs/5-final/api-documentation.md`](docs/5-final/api-documentation.md) & [`docs/5-final/SILA_API_Documentation.pdf`](docs/5-final/SILA_API_Documentation.pdf) |
-| **Graduation Presentation (PPTX)** | [`docs/5-final/SILA_Presentation.pptx`](docs/5-final/SILA_Presentation.pptx) |
-| **DEPI Roadmap Infographic** | [`docs/5-final/SILA_DEPI_Infographic.png`](docs/5-final/SILA_DEPI_Infographic.png) · [`.pptx`](docs/5-final/SILA_DEPI_Infographic.pptx) · [`.pdf`](docs/5-final/SILA_DEPI_Infographic.pdf) |
-| **Automated Test Suite & QA Reports** | [`tests/SILA.Tests/`](tests/SILA.Tests) & [`docs/4-testing/`](docs/4-testing) |
-
----
-
-## 10. Project Structure & Repository Organization
-
-```
-SILA/
-├── docs/
-│   ├── 1-planning/             # Agile planning, Gantt schedule, team sprint logs
-│   ├── 2-requirements/         # Functional requirements, business rules BR-01..BR-09, decisions D-01..D-12
-│   ├── 3-design/               # ERD schema, wireframes, UI design system (Forest, Sand, Clay)
-│   ├── 4-testing/              # Test plan, defect log, benchmark reports
-│   └── 5-final/                # Deployment guide, backup guide, user manual, presentations
-├── src/
-│   ├── SILA.sln                # Main solution file
-│   └── SILA.Web/               # Core ASP.NET Core 10 MVC application
-│       ├── Controllers/        # Thin controllers enforcing BR-07
-│       ├── Data/               # ApplicationDbContext, Migrations, Seed/DbSeeder.cs
-│       ├── Models/             # Domain entities, enums, and strongly-typed ViewModels
-│       ├── Services/           # Business services (MaterialListing, Orders, ManufacturingRequests, Ownership)
-│       ├── Views/              # Razor views (Materials, Orders, ManufacturingRequests, Dashboard, History)
-│       ├── wwwroot/            # Design assets, CSS, JS, client libraries
-│       ├── web.config          # IIS production configuration and security headers
-│       └── Program.cs          # Pipeline, Identity, DI, and middleware registration
-├── tests/
-│   └── SILA.Tests/             # Automated test suite (xUnit, concurrency, authorization)
-├── README.md                   # This file
-└── SILA_PROJECT_CONTEXT.md     # Single source of truth for architecture and task boundaries
+```bash
+dotnet restore src/SILA.sln
+dotnet run --project src/SILA.Web
 ```
 
----
+- **Web Application:** `http://localhost:5093` (or `https://localhost:7246`)
+- **Swagger UI:** `http://localhost:5093/swagger`
 
-## 11. Team & Project Ownership (DEPI Full Stack .NET)
-
-| Persona / Team Member | Primary Ownership Areas | Core Tasks |
-|---|---|---|
-| **P1 — Team Lead** | Solution architecture, Identity auth, Material Orders, Deployment & README | T1.2, T2.1, T3.2, T4.1, T4.2 |
-| **P2 — Database Lead** | Schema design, Migrations, Organization profiles, Manufacturing Requests, Final Docs | T1.1, T2.2, T3.3, T4.4 |
-| **P3 — Frontend Lead** | UI/UX Guidelines, Wireframes, Shared Layout, Public browse, Material Catalog | T1.3, T2.3, T3.1, T4.3 |
-| **P4 — QA & Coordination Lead**| Planning docs, Shared services, Sent/Received hub, Dashboards, Defect tracking | T1.4, T2.4, T3.4 |
+*(Migrations and demo seeding execute automatically on startup in Development / LocalDB mode.)*
 
 ---
-*Copyright © 2026 SILA Project Team — Digital Egypt Pioneers Initiative (DEPI).*
+
+## Seeded Demo Accounts
+
+| Role | Email | Password | Organization | Seeded Plan | Demo Purpose |
+|---|---|---|---|---|---|
+| **Admin** | `admin@sila.com` | `Admin@123456` | SILA Operations | — | Approve verifications & subscription upgrades (`/Admin?tab=upgrades`) |
+| **Brand** | `brand1@sila.com` | `Brand@123456` | Nile Chic Apparel | `Free` | Test Quota progress bar (`2/3` used) & submit live upgrade request |
+| **Brand** | `brand2@sila.com` | `Brand@123456` | Lotus Haute Couture | `Free` | Submit manufacturing RFQs & counter-offers |
+| **Factory** | `factory1@sila.com` | `Factory@123456` | Delta Garments & Apparel Co. | **`★ PRO`** | Priority factory placement + counter-offer workflow |
+| **Factory** | `factory2@sila.com` | `Factory@123456` | Alexandria Modern Garments | `Free` | Standard directory comparison |
+| **Supplier** | `supplier1@sila.com` | `Supplier@123456` | Misr Fine Weaving & Yarns | **`★ PRO`** | Top-ranked catalog cards with golden `★ PRO` badge |
+| **Supplier** | `supplier2@sila.com` | `Supplier@123456` | Al-Ahram Fabrics & Textiles | `Free` | Confirm material orders & verify atomic stock deduction |
+
+---
+
+## Running Automated Tests (38 / 38)
+
+```bash
+dotnet test src/SILA.sln
+```
+
+Covers **38 automated xUnit tests** across:
+- `ConcurrencyVerificationTests` — RowVersion conflict rollback & atomic stock protection.
+- `AuthorizationNegativeTests` — Anti-IDOR cross-organization access denial & role enforcement.
+- `BusinessRuleValidationTests` & `SubscriptionTests` — Freemium quotas (`3`-item cap), Pro/Enterprise upgrade approval & instant notification, and pricing validation.
+- `DomainModelTests`, `HomeControllerTests`, and `SharedServiceTests`.
+
+---
+
+## Team — DEPI Full Stack .NET Track
+
+- **Mohamed Ebrahim**
+- **Mario Mousa**
+- **Mahmoud Mohamed Lotfy**
+- **Mohammed Diaa**
