@@ -98,7 +98,8 @@ public class OrganizationService : IOrganizationService
 
         int totalCount = await query.CountAsync();
         var items = await query
-            .OrderBy(o => o.Name)
+            .OrderByDescending(o => o.SubscriptionPlan)
+            .ThenBy(o => o.Name)
             .Skip((Math.Max(1, page) - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
@@ -130,7 +131,8 @@ public class OrganizationService : IOrganizationService
 
         int totalCount = await query.CountAsync();
         var items = await query
-            .OrderBy(o => o.Name)
+            .OrderByDescending(o => o.SubscriptionPlan)
+            .ThenBy(o => o.Name)
             .Skip((Math.Max(1, page) - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();

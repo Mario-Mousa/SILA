@@ -105,5 +105,6 @@ public sealed class DirectoryApiController : ControllerBase
         Address: org.Address,
         ContactPhone: org.ContactPhone,
         VerificationStatus: org.VerificationStatus.ToString(),
+        SubscriptionPlan: org.SubscriptionPlan.ToString(),
         CreatedAt: org.CreatedAt);
 }

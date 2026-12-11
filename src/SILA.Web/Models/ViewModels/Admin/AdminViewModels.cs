@@ -8,6 +8,9 @@ public class AdminPendingListViewModel
 {
     public IEnumerable<Organization> PendingOrganizations { get; set; } = new List<Organization>();
     public int TotalPendingCount { get; set; }
+    public IReadOnlyList<SubscriptionUpgradeRequest> PendingUpgrades { get; set; } = [];
+    public int TotalPendingUpgradesCount { get; set; }
+    public string ActiveTab { get; set; } = "verifications";
 }
 
 public class AdminReviewViewModel

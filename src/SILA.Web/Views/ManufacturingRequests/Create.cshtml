@@ -13,6 +13,13 @@
 
         <form asp-action="Create" method="post" class="card p-4 p-md-5" novalidate>
             <partial name="_ValidationSummary" />
+            @if (ViewBag.QuotaExceeded == true)
+            {
+                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <span class="small fw-semibold">★ @L["Sub_LimitReachedAlert"]</span>
+                    <a asp-controller="Pricing" asp-action="Index" class="btn btn-sm btn-primary">@L["Sub_GoToPricing"]</a>
+                </div>
+            }
             <div class="mb-3">
                 <label asp-for="FactoryOrganizationId" class="form-label"></label>
                 <select asp-for="FactoryOrganizationId" asp-items="Model.VerifiedFactories" class="form-select">

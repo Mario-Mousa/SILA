@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.ViewModels.ManufacturingRequests;
+using SILA.Web.Services.Exceptions;
 using SILA.Web.Services.Interfaces;
 using SILA.Web.Services.Localization;
 
@@ -72,6 +73,11 @@ public sealed class ManufacturingRequestsController : Controller
                 userId);
             TempData["SuccessMessage"] = _L["Msg_MfgSent"];
             return RedirectToAction(nameof(Details), new { id = request.Id });
+        }
+        catch (QuotaExceededException ex)
+        {
+            ViewBag.QuotaExceeded = true;
+            ModelState.AddModelError(string.Empty, _L["Sub_QuotaRequestReached", ex.MaxAllowed]);
         }
         catch (ArgumentException exception)
         {

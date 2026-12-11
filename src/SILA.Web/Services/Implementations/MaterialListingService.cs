@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
+using SILA.Web.Services.Exceptions;
 using SILA.Web.Services.Interfaces;
 
 namespace SILA.Web.Services.Implementations;
@@ -57,6 +58,30 @@ public class MaterialListingService : IMaterialListingService
         if (string.IsNullOrWhiteSpace(listing.Unit))
         {
             throw new ArgumentException("Unit of measurement is required.", nameof(listing.Unit));
+        }
+
+        // Enforce Free plan active listing quota (3 active listings max)
+        var supplierOrg = await _context.Organizations
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == listing.SupplierOrganizationId);
+        if (supplierOrg is not null)
+        {
+            var isPaidActive = supplierOrg.SubscriptionPlan != SubscriptionPlan.Free &&
+                               (!supplierOrg.SubscriptionExpiresAt.HasValue || supplierOrg.SubscriptionExpiresAt.Value >= DateTime.UtcNow);
+            if (!isPaidActive)
+            {
+                var activeCount = await _context.MaterialListings
+                    .AsNoTracking()
+                    .CountAsync(l => l.SupplierOrganizationId == listing.SupplierOrganizationId && l.IsActive);
+
+                if (activeCount >= SubscriptionService.FreeMaxActiveListings)
+                {
+                    throw new QuotaExceededException(
+                        $"Free plan allows up to {SubscriptionService.FreeMaxActiveListings} active material listings. Upgrade to Pro for unlimited listings.",
+                        SubscriptionPlan.Free,
+                        SubscriptionService.FreeMaxActiveListings);
+                }
+            }
         }
 
         listing.Name = listing.Name.Trim();
@@ -190,9 +215,10 @@ public class MaterialListingService : IMaterialListingService
 
         int totalCount = await query.CountAsync();
 
-        // In-stock items prioritized, then sorted by newest
+        // In-stock items first, then paid tier priority (Enterprise > Pro > Free), then newest
         var items = await query
             .OrderByDescending(l => l.AvailableQuantity > 0)
+            .ThenByDescending(l => l.SupplierOrganization.SubscriptionPlan)
             .ThenByDescending(l => l.CreatedAt)
             .Skip((Math.Max(1, page) - 1) * pageSize)
             .Take(pageSize)

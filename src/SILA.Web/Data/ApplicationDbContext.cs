@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Models.Entities;
+using SILA.Web.Models.Enums;
 
 namespace SILA.Web.Data;
 
@@ -21,6 +22,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<StatusHistory> StatusHistories => Set<StatusHistory>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<SubscriptionUpgradeRequest> SubscriptionUpgradeRequests => Set<SubscriptionUpgradeRequest>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -53,9 +55,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(o => o.PortfolioText).HasMaxLength(2000);
             entity.Property(o => o.Address).HasMaxLength(300);
             entity.Property(o => o.VerificationNote).HasMaxLength(500);
+            entity.Property(o => o.SubscriptionPlan).HasDefaultValue(SubscriptionPlan.Free);
 
             entity.HasIndex(o => o.Type);
             entity.HasIndex(o => o.VerificationStatus);
+            entity.HasIndex(o => o.SubscriptionPlan);
 
             entity.HasOne(o => o.OwnerUser)
                 .WithOne(u => u.Organization)
@@ -222,6 +226,23 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(n => n.RecipientUser)
                 .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.RecipientUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // 13. SubscriptionUpgradeRequest configuration
+        builder.Entity<SubscriptionUpgradeRequest>(entity =>
+        {
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.PaymentReference).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.Note).HasMaxLength(500);
+            entity.Property(r => r.AdminNote).HasMaxLength(500);
+
+            entity.HasIndex(r => r.Status);
+            entity.HasIndex(r => new { r.OrganizationId, r.Status });
+
+            entity.HasOne(r => r.Organization)
+                .WithMany(o => o.SubscriptionUpgradeRequests)
+                .HasForeignKey(r => r.OrganizationId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

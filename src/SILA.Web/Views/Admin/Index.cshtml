@@ -2,16 +2,18 @@
 @{
     ViewData["Title"] = L["Admin_QueueTitle"];
     var successMsg = TempData["SuccessMessage"] as string;
+    var errorMsg = TempData["ErrorMessage"] as string;
+    var isUpgradesTab = Model.ActiveTab == "upgrades";
 }
 
 <div class="container py-2">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <h1 class="h3 fw-bold mb-1" style="color: var(--sila-forest);">@L["Admin_QueueHeading"]</h1>
             <p class="text-muted mb-0">@L["Admin_QueueSub"]</p>
         </div>
-        <div>
-            <span class="badge bg-primary fs-6 px-3 py-2">@L["Admin_PendingBadge", Model.TotalPendingCount]</span>
+        <div class="d-flex gap-2">
+            <span class="badge bg-primary fs-6 px-3 py-2">@L["Admin_PendingBadge", Model.TotalPendingCount + Model.TotalPendingUpgradesCount]</span>
         </div>
     </div>
 
@@ -23,68 +25,163 @@
         </div>
     }
 
-    @if (!Model.PendingOrganizations.Any())
+    @if (!string.IsNullOrEmpty(errorMsg))
     {
-        <div class="card p-5 text-center">
-            <div class="mb-3 text-muted">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                </svg>
-            </div>
-            <h3 class="h5 fw-bold">@L["Admin_AllCaughtUp"]</h3>
-            <p class="text-muted mb-0">@L["Admin_NoPendingDesc"]</p>
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            @errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Common_Close"]"></button>
         </div>
+    }
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link fw-semibold @(!isUpgradesTab ? "active" : "")" asp-action="Index" asp-route-tab="verifications">
+                @L["Admin_TabVerifications"]
+                <span class="badge rounded-pill bg-secondary ms-1">@Model.TotalPendingCount</span>
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link fw-semibold @(isUpgradesTab ? "active" : "")" asp-action="Index" asp-route-tab="upgrades">
+                ★ @L["Admin_TabUpgrades"]
+                <span class="badge rounded-pill @(Model.TotalPendingUpgradesCount > 0 ? "bg-warning text-dark" : "bg-secondary") ms-1">@Model.TotalPendingUpgradesCount</span>
+            </a>
+        </li>
+    </ul>
+
+    @if (!isUpgradesTab)
+    {
+        @if (!Model.PendingOrganizations.Any())
+        {
+            <div class="card p-5 text-center">
+                <div class="mb-3 text-muted">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
+                    </svg>
+                </div>
+                <h3 class="h5 fw-bold">@L["Admin_AllCaughtUp"]</h3>
+                <p class="text-muted mb-0">@L["Admin_NoPendingDesc"]</p>
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@L["Admin_ColOrg"]</th>
+                                <th>@L["Admin_ColRole"]</th>
+                                <th>@L["Admin_ColOwner"]</th>
+                                <th>@L["Admin_ColCity"]</th>
+                                <th>@L["Admin_ColDocs"]</th>
+                                <th>@L["Common_Status"]</th>
+                                <th class="text-end">@L["Common_Actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var org in Model.PendingOrganizations)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@org.Name</div>
+                                        <small class="text-muted">@L["Admin_RegisteredOn", org.Id, org.CreatedAt.ToString("dd/MM/yyyy")]</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@L.Role(org.Type)</span>
+                                    </td>
+                                    <td>
+                                        <div>@(org.OwnerUser?.FullName ?? L["Common_None"])</div>
+                                        <small class="text-muted">@(org.OwnerUser?.Email ?? L["Common_None"]) · @org.ContactPhone</small>
+                                    </td>
+                                    <td>@org.City</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @L["Admin_DocCount", org.VerificationDocuments.Count]
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <partial name="_StatusBadge" model="org.VerificationStatus" />
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Review" asp-route-id="@org.Id" class="btn btn-sm btn-primary">
+                                            @L["Admin_ReviewBtn"]
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
     }
     else
     {
-        <div class="card shadow-sm">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>@L["Admin_ColOrg"]</th>
-                            <th>@L["Admin_ColRole"]</th>
-                            <th>@L["Admin_ColOwner"]</th>
-                            <th>@L["Admin_ColCity"]</th>
-                            <th>@L["Admin_ColDocs"]</th>
-                            <th>@L["Common_Status"]</th>
-                            <th class="text-end">@L["Common_Actions"]</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var org in Model.PendingOrganizations)
-                        {
-                            <tr>
-                                <td>
-                                    <div class="fw-bold">@org.Name</div>
-                                    <small class="text-muted">@L["Admin_RegisteredOn", org.Id, org.CreatedAt.ToString("dd/MM/yyyy")]</small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary">@L.Role(org.Type)</span>
-                                </td>
-                                <td>
-                                    <div>@(org.OwnerUser?.FullName ?? L["Common_None"])</div>
-                                    <small class="text-muted">@(org.OwnerUser?.Email ?? L["Common_None"]) · @org.ContactPhone</small>
-                                </td>
-                                <td>@org.City</td>
-                                <td>
-                                    <span class="badge bg-light text-dark border">
-                                        @L["Admin_DocCount", org.VerificationDocuments.Count]
-                                    </span>
-                                </td>
-                                <td>
-                                    <partial name="_StatusBadge" model="org.VerificationStatus" />
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Review" asp-route-id="@org.Id" class="btn btn-sm btn-primary">
-                                        @L["Admin_ReviewBtn"]
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+        @if (!Model.PendingUpgrades.Any())
+        {
+            <div class="card p-5 text-center">
+                <div class="fs-1 mb-2">✨</div>
+                <h3 class="h5 fw-bold">@L["Admin_AllCaughtUp"]</h3>
+                <p class="text-muted mb-0">@L["Admin_UpgradesEmpty"]</p>
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h6 fw-bold mb-0" style="color: var(--sila-forest);">@L["Admin_UpgradesHeading"]</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@L["Admin_ColOrg"]</th>
+                                <th>@L["Sub_ColPlan"]</th>
+                                <th>@L["Sub_ColRef"]</th>
+                                <th>@L["Sub_ColDate"]</th>
+                                <th class="text-end">@L["Common_Actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var req in Model.PendingUpgrades)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@req.Organization.Name</div>
+                                        <small class="text-muted">@L.Role(req.Organization.Type) · @(req.Organization.OwnerUser?.Email ?? L["Common_None"])</small>
+                                    </td>
+                                    <td>
+                                        <partial name="_PlanBadge" model="req.RequestedPlan" />
+                                    </td>
+                                    <td>
+                                        <code>@req.PaymentReference</code>
+                                        @if (!string.IsNullOrWhiteSpace(req.Note))
+                                        {
+                                            <div class="small text-muted mt-1">@req.Note</div>
+                                        }
+                                    </td>
+                                    <td class="small text-muted">@req.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                    <td class="text-end" style="min-width: 280px;">
+                                        <form method="post" class="d-flex flex-column gap-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@req.Id" />
+                                            <input type="text" name="adminNote" class="form-control form-control-sm" maxlength="500" placeholder="@L["Admin_UpgradeNotePlaceholder"]" />
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <button type="submit" asp-action="ApproveUpgrade" class="btn btn-sm btn-success">
+                                                    ✓ @L["Admin_ApproveUpgradeBtn"]
+                                                </button>
+                                                <button type="submit" asp-action="RejectUpgrade" class="btn btn-sm btn-outline-danger">
+                                                    ✕ @L["Admin_RejectUpgradeBtn"]
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
     }
 </div>

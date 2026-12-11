@@ -28,6 +28,10 @@ public class Organization
     public VerificationStatus VerificationStatus { get; set; } = VerificationStatus.Unverified;
     public string? VerificationNote { get; set; }
 
+    // Subscription
+    public SubscriptionPlan SubscriptionPlan { get; set; } = SubscriptionPlan.Free;
+    public DateTime? SubscriptionExpiresAt { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
@@ -38,4 +42,5 @@ public class Organization
     public ICollection<MaterialOrder> SupplierOrders { get; set; } = new List<MaterialOrder>();
     public ICollection<ManufacturingRequest> BrandRequests { get; set; } = new List<ManufacturingRequest>();
     public ICollection<ManufacturingRequest> FactoryRequests { get; set; } = new List<ManufacturingRequest>();
+    public ICollection<SubscriptionUpgradeRequest> SubscriptionUpgradeRequests { get; set; } = new List<SubscriptionUpgradeRequest>();
 }

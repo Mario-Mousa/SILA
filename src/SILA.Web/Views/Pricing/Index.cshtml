@@ -1,0 +1,287 @@
+@using SILA.Web.Models.Enums
+@model SILA.Web.Models.ViewModels.Pricing.PricingPageViewModel
+@{
+    ViewData["Title"] = L["Sub_PageTitle"];
+    var quota = Model.Quota;
+    var currentPlan = quota?.EffectivePlan ?? SubscriptionPlan.Free;
+    var successMsg = TempData["SuccessMessage"] as string;
+    var errorMsg = TempData["ErrorMessage"] as string;
+}
+
+<div class="container py-2">
+    <div class="text-center mb-5">
+        <span class="badge sila-eyebrow mb-2">@L["Sub_Eyebrow"]</span>
+        <h1 class="h2 fw-bold mb-2" style="color: var(--sila-forest);">@L["Sub_Heading"]</h1>
+        <p class="text-muted mx-auto mb-0" style="max-width: 40rem;">@L["Sub_Subheading"]</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(successMsg))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            @successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Common_Close"]"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMsg))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            @errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Common_Close"]"></button>
+        </div>
+    }
+
+    @if (quota != null)
+    {
+        <div class="card p-4 mb-5 border-0 shadow-sm bg-sand-light">
+            <div class="row align-items-center g-3">
+                <div class="col-12 col-lg-6">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h2 class="h5 fw-bold mb-0" style="color: var(--sila-forest);">@L["Sub_UsageTitle"]</h2>
+                        <span class="badge bg-forest">@L[$"Plan_{currentPlan}"]</span>
+                        <partial name="_PlanBadge" model="currentPlan" />
+                    </div>
+                    <p class="small text-muted mb-0">
+                        @Model.OrganizationName · @L.Role(quota.OrganizationType)
+                        @if (quota.ExpiresAt.HasValue)
+                        {
+                            <span> · @L["Sub_ActiveUntil", quota.ExpiresAt.Value.ToString("dd MMM yyyy")]</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    @if (quota.OrganizationType == OrganizationType.Supplier || quota.OrganizationType == OrganizationType.Brand)
+                    {
+                        var usageLabel = quota.OrganizationType == OrganizationType.Supplier
+                            ? L["Sub_UsageListingsLabel"]
+                            : L["Sub_UsageRequestsLabel"];
+                        var percent = quota.LimitCount.HasValue && quota.LimitCount.Value > 0
+                            ? Math.Min(100, (int)Math.Round(100.0 * quota.UsedCount / quota.LimitCount.Value))
+                            : 100;
+
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>@usageLabel</span>
+                            <span>
+                                @(quota.LimitCount.HasValue
+                                    ? L["Sub_UsageOf", quota.UsedCount, quota.LimitCount.Value]
+                                    : L["Sub_UsageUnlimited", quota.UsedCount])
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar @(quota.IsLimitReached ? "bg-danger" : (quota.LimitCount.HasValue ? "bg-success" : "bg-forest"))"
+                                 role="progressbar"
+                                 style="width: @percent%;"
+                                 aria-valuenow="@percent"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="small fw-semibold mb-1">@L["Sub_UsageFactoryLabel"]</div>
+                        <div class="small text-muted">
+                            @(currentPlan == SubscriptionPlan.Free ? L["Sub_FactoryStandard"] : L["Sub_FactoryPriority"])
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (quota.IsLimitReached)
+            {
+                <div class="alert alert-warning mt-3 mb-0 small py-2">
+                    ⚠️ @L["Sub_LimitReachedAlert"]
+                </div>
+            }
+
+            @if (quota.PendingRequest != null)
+            {
+                <div class="alert alert-info mt-3 mb-0 small py-2">
+                    ⏳ @L["Sub_PendingBanner", quota.PendingRequest.RequestedPlan.ToString(), quota.PendingRequest.PaymentReference]
+                </div>
+            }
+        </div>
+    }
+
+    <div class="row g-4 mb-5 justify-content-center">
+        @foreach (var plan in Model.Plans)
+        {
+            var isCurrent = quota != null && currentPlan == plan.Plan;
+            var isPro = plan.Plan == SubscriptionPlan.Pro;
+            var isEnt = plan.Plan == SubscriptionPlan.Enterprise;
+
+            <div class="col-12 col-md-4">
+                <div class="card h-100 p-4 d-flex flex-column @(isPro ? "border-2 border-forest shadow" : "border shadow-sm")">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h5 fw-bold mb-0" style="color: var(--sila-forest);">@L[$"Plan_{plan.Code}"]</h3>
+                        @if (isCurrent)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">@L["Sub_CurrentPlanBadge"]</span>
+                        }
+                        else if (isPro)
+                        {
+                            <span class="badge bg-forest text-white">@L["Sub_MostPopular"]</span>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold" style="color: var(--sila-forest);">@plan.MonthlyPriceEgp.ToString("N0")</span>
+                        <span class="fw-semibold text-muted">@L["Common_Egp"]</span>
+                        <span class="small text-muted">@L["Sub_PerMonth"]</span>
+                    </div>
+
+                    <p class="small text-muted mb-4">
+                        @(plan.Plan == SubscriptionPlan.Free ? L["Sub_FreeDesc"]
+                          : isPro ? L["Sub_ProDesc"]
+                          : L["Sub_EntDesc"])
+                    </p>
+
+                    <ul class="list-unstyled small mb-4 flex-grow-1 d-flex flex-column gap-2">
+                        @if (plan.Plan == SubscriptionPlan.Free)
+                        {
+                            <li>✓ @L["Sub_Feat_Free1"]</li>
+                            <li>✓ @L["Sub_Feat_Free2"]</li>
+                            <li>✓ @L["Sub_Feat_Free3"]</li>
+                            <li>✓ @L["Sub_Feat_Free4"]</li>
+                        }
+                        else if (isPro)
+                        {
+                            <li>✓ @L["Sub_Feat_Pro1"]</li>
+                            <li>✓ @L["Sub_Feat_Pro2"]</li>
+                            <li>✓ @L["Sub_Feat_Pro3"]</li>
+                            <li>✓ @L["Sub_Feat_Pro4"]</li>
+                        }
+                        else
+                        {
+                            <li>✓ @L["Sub_Feat_Ent1"]</li>
+                            <li>✓ @L["Sub_Feat_Ent2"]</li>
+                            <li>✓ @L["Sub_Feat_Ent3"]</li>
+                            <li>✓ @L["Sub_Feat_Ent4"]</li>
+                        }
+                    </ul>
+
+                    <div class="mt-auto">
+                        @if (isCurrent)
+                        {
+                            <button type="button" class="btn btn-outline-secondary w-100" disabled>@L["Sub_CurrentPlanBadge"]</button>
+                        }
+                        else if (!Model.IsAuthenticated)
+                        {
+                            <a asp-controller="Account" asp-action="Register" class="btn @(isPro ? "btn-primary" : "btn-outline-primary") w-100">
+                                @L["Nav_CreateAccount"]
+                            </a>
+                        }
+                        else if (quota != null && plan.Plan > currentPlan && quota.PendingRequest == null)
+                        {
+                            <a href="#upgrade-form" onclick="document.getElementById('requestedPlanSelect').value='@plan.Plan';" class="btn @(isPro || isEnt ? "btn-primary" : "btn-outline-primary") w-100">
+                                @L["Sub_SubmitUpgradeBtn"]
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (quota != null)
+    {
+        <div class="row g-4" id="upgrade-form">
+            <div class="col-12 col-lg-6">
+                <div class="card p-4 border shadow-sm h-100">
+                    <h2 class="h5 fw-bold mb-1" style="color: var(--sila-forest);">@L["Sub_UpgradeHeading"]</h2>
+                    <p class="small text-muted mb-3">@L["Sub_UpgradeSub"]</p>
+
+                    @if (currentPlan == SubscriptionPlan.Enterprise)
+                    {
+                        <div class="alert alert-success mb-0">@L["Sub_AlreadyTopPlan"]</div>
+                    }
+                    else if (quota.PendingRequest != null)
+                    {
+                        <div class="alert alert-info mb-0">
+                            @L["Sub_PendingBanner", quota.PendingRequest.RequestedPlan.ToString(), quota.PendingRequest.PaymentReference]
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="RequestUpgrade" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label for="requestedPlanSelect" class="form-label small fw-semibold">@L["Sub_SelectTierLabel"]</label>
+                                <select id="requestedPlanSelect" name="RequestedPlan" class="form-select" required>
+                                    @if (currentPlan < SubscriptionPlan.Pro)
+                                    {
+                                        <option value="@SubscriptionPlan.Pro">@L["Plan_Pro"] — 499 @L["Common_Egp"] @L["Sub_PerMonth"]</option>
+                                    }
+                                    <option value="@SubscriptionPlan.Enterprise">@L["Plan_Enterprise"] — 1,299 @L["Common_Egp"] @L["Sub_PerMonth"]</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="paymentReference" class="form-label small fw-semibold">@L["Sub_RefLabel"] <span class="text-danger">*</span></label>
+                                <input id="paymentReference" name="PaymentReference" class="form-control" maxlength="100" required placeholder="@L["Sub_RefPlaceholder"]" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="upgradeNote" class="form-label small fw-semibold">@L["Sub_NoteLabel"]</label>
+                                <textarea id="upgradeNote" name="Note" class="form-control" rows="2" maxlength="500" placeholder="@L["Sub_NotePlaceholder"]"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">@L["Sub_SubmitUpgradeBtn"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="card p-4 border shadow-sm h-100">
+                    <h2 class="h5 fw-bold mb-3" style="color: var(--sila-forest);">@L["Sub_HistoryTitle"]</h2>
+                    @if (!quota.RequestHistory.Any())
+                    {
+                        <p class="text-muted small mb-0">@L["Common_None"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>@L["Sub_ColPlan"]</th>
+                                        <th>@L["Sub_ColRef"]</th>
+                                        <th>@L["Common_Status"]</th>
+                                        <th>@L["Sub_ColDate"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="small">
+                                    @foreach (var req in quota.RequestHistory)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@L[$"Plan_{req.RequestedPlan}"]</td>
+                                            <td><code>@req.PaymentReference</code></td>
+                                            <td>
+                                                <span class="badge @(req.Status == SubscriptionUpgradeStatus.Approved ? "bg-success" : req.Status == SubscriptionUpgradeStatus.Rejected ? "bg-danger" : "bg-warning text-dark")">
+                                                    @L[$"Sub_Status_{req.Status}"]
+                                                </span>
+                                                @if (!string.IsNullOrWhiteSpace(req.AdminNote))
+                                                {
+                                                    <div class="text-muted very-small mt-1">@req.AdminNote</div>
+                                                }
+                                            </td>
+                                            <td class="text-muted">@req.CreatedAt.ToString("dd MMM yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else if (!Model.IsAuthenticated)
+    {
+        <div class="text-center">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">@L["Sub_SignInToUpgrade"]</a>
+        </div>
+    }
+</div>

@@ -117,8 +117,12 @@ else
                             </a>
                         </h2>
 
-                        <p class="text-muted small mb-2">
-                            🏢 <strong>@(item.SupplierOrganization?.Name ?? L["Mat_VerifiedSupplier"])</strong>
+                        <p class="text-muted small mb-2 d-flex align-items-center flex-wrap gap-1">
+                            <span>🏢 <strong>@(item.SupplierOrganization?.Name ?? L["Mat_VerifiedSupplier"])</strong></span>
+                            @if (item.SupplierOrganization != null)
+                            {
+                                <partial name="_PlanBadge" model="item.SupplierOrganization.SubscriptionPlan" />
+                            }
                             @if (!string.IsNullOrWhiteSpace(item.SupplierOrganization?.City))
                             {
                                 <span> • @item.SupplierOrganization.City</span>

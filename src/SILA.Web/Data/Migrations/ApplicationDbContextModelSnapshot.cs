@@ -526,6 +526,14 @@ namespace SILA.Web.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<DateTime?>("SubscriptionExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SubscriptionPlan")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
@@ -543,6 +551,8 @@ namespace SILA.Web.Data.Migrations
 
                     b.HasIndex("OwnerUserId")
                         .IsUnique();
+
+                    b.HasIndex("SubscriptionPlan");
 
                     b.HasIndex("Type");
 
@@ -661,6 +671,51 @@ namespace SILA.Web.Data.Migrations
                     b.HasIndex("MaterialOrderId");
 
                     b.ToTable("StockMovements");
+                });
+
+            modelBuilder.Entity("SILA.Web.Models.Entities.SubscriptionUpgradeRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("RequestedPlan")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("OrganizationId", "Status");
+
+                    b.ToTable("SubscriptionUpgradeRequests");
                 });
 
             modelBuilder.Entity("SILA.Web.Models.Entities.VerificationDocument", b =>
@@ -887,6 +942,17 @@ namespace SILA.Web.Data.Migrations
                     b.Navigation("MaterialOrder");
                 });
 
+            modelBuilder.Entity("SILA.Web.Models.Entities.SubscriptionUpgradeRequest", b =>
+                {
+                    b.HasOne("SILA.Web.Models.Entities.Organization", "Organization")
+                        .WithMany("SubscriptionUpgradeRequests")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("SILA.Web.Models.Entities.VerificationDocument", b =>
                 {
                     b.HasOne("SILA.Web.Models.Entities.Organization", "Organization")
@@ -933,6 +999,8 @@ namespace SILA.Web.Data.Migrations
                     b.Navigation("FactoryRequests");
 
                     b.Navigation("MaterialListings");
+
+                    b.Navigation("SubscriptionUpgradeRequests");
 
                     b.Navigation("SupplierOrders");
 

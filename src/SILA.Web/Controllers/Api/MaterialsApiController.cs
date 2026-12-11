@@ -80,6 +80,7 @@ public sealed class MaterialsApiController : ControllerBase
         IsOutOfStock: item.AvailableQuantity <= 0,
         SupplierOrganizationId: item.SupplierOrganizationId,
         SupplierName: item.SupplierOrganization?.Name ?? string.Empty,
+        SupplierPlan: item.SupplierOrganization?.SubscriptionPlan.ToString() ?? "Free",
         SupplierCity: item.SupplierOrganization?.City,
         CreatedAt: item.CreatedAt);
 }

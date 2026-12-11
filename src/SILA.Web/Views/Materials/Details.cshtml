@@ -134,10 +134,14 @@
                 {
                     <p class="text-muted small mb-1">📞 @Model.Listing.SupplierOrganization.ContactPhone</p>
                 }
-                <div class="mt-2">
+                <div class="mt-2 d-flex flex-wrap gap-2 align-items-center">
                     <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">
                         ✓ @L["Mat_VerifiedSupplier"]
                     </span>
+                    @if (Model.Listing.SupplierOrganization != null)
+                    {
+                        <partial name="_PlanBadge" model="Model.Listing.SupplierOrganization.SubscriptionPlan" />
+                    }
                 </div>
             </div>
             @if (!string.IsNullOrWhiteSpace(Model.Listing.SupplierOrganization?.Description))

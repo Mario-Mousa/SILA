@@ -1,0 +1,10 @@
+@using SILA.Web.Models.Enums
+@model SubscriptionPlan
+@if (Model == SubscriptionPlan.Enterprise)
+{
+    <span class="plan-badge plan-badge-enterprise">@L["Plan_BadgeEnterprise"]</span>
+}
+else if (Model == SubscriptionPlan.Pro)
+{
+    <span class="plan-badge plan-badge-pro">@L["Plan_BadgePro"]</span>
+}

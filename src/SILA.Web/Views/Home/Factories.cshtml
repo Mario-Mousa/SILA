@@ -84,7 +84,10 @@
                                 <span class="small text-muted">📍 @(string.IsNullOrWhiteSpace(factory.City) ? L["Common_Egypt"] : factory.City)</span>
                             </div>
                         </div>
-                        <partial name="_StatusBadge" model="VerificationStatus.Verified" />
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <partial name="_StatusBadge" model="VerificationStatus.Verified" />
+                            <partial name="_PlanBadge" model="factory.SubscriptionPlan" />
+                        </div>
                     </div>
 
                     <p class="text-muted small flex-grow-1 mb-3">

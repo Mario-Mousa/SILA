@@ -118,6 +118,7 @@ builder.Services.AddScoped<IStatusHistoryService, StatusHistoryService>();
 builder.Services.AddScoped<IMaterialListingService, MaterialListingService>();
 builder.Services.AddScoped<IMaterialOrderService, MaterialOrderService>();
 builder.Services.AddScoped<IManufacturingRequestService, ManufacturingRequestService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 var app = builder.Build();

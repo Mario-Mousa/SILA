@@ -7,6 +7,7 @@ using SILA.Web.Data;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
 using SILA.Web.Models.Requests;
+using SILA.Web.Services.Exceptions;
 using SILA.Web.Services.Interfaces;
 using SILA.Web.Services.Localization;
 
@@ -86,6 +87,13 @@ public class RequestsController : Controller
                 actorUserId: User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty);
             TempData["Notice"] = _L["Msg_ReqSent"];
             return RedirectToAction(nameof(Details), new { id = request.Id });
+        }
+        catch (QuotaExceededException ex)
+        {
+            ViewBag.QuotaExceeded = true;
+            ModelState.AddModelError(string.Empty, _L["Sub_QuotaRequestReached", ex.MaxAllowed]);
+            await PopulateFactoriesAsync(model);
+            return View(model);
         }
         catch (InvalidOperationException)
         {

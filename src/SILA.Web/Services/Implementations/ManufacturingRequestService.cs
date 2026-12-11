@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 using SILA.Web.Models.Entities;
 using SILA.Web.Models.Enums;
+using SILA.Web.Services.Exceptions;
 using SILA.Web.Services.Interfaces;
 
 namespace SILA.Web.Services.Implementations;
@@ -49,6 +50,26 @@ public sealed class ManufacturingRequestService : IManufacturingRequestService
             throw new InvalidOperationException("The signed-in user does not own the submitting Brand organization.");
         if (brand.VerificationStatus != VerificationStatus.Verified)
             throw new InvalidOperationException("The Brand organization must be Verified before submitting a Manufacturing Request.");
+
+        // Enforce Free plan open manufacturing request quota (3 open requests max)
+        var isPaidActive = brand.SubscriptionPlan != SubscriptionPlan.Free &&
+                           (!brand.SubscriptionExpiresAt.HasValue || brand.SubscriptionExpiresAt.Value >= DateTime.UtcNow);
+        if (!isPaidActive)
+        {
+            var openRequestsCount = await _context.ManufacturingRequests
+                .AsNoTracking()
+                .CountAsync(r => r.BrandOrganizationId == brand.Id &&
+                                 (r.Status == ManufacturingRequestStatus.PendingApproval ||
+                                  r.Status == ManufacturingRequestStatus.CounterOffered));
+
+            if (openRequestsCount >= SubscriptionService.FreeMaxOpenManufacturingRequests)
+            {
+                throw new QuotaExceededException(
+                    $"Free plan allows up to {SubscriptionService.FreeMaxOpenManufacturingRequests} open manufacturing requests. Upgrade to Pro for unlimited requests.",
+                    SubscriptionPlan.Free,
+                    SubscriptionService.FreeMaxOpenManufacturingRequests);
+            }
+        }
 
         var factory = await _context.Organizations.SingleOrDefaultAsync(o => o.Id == factoryOrgId);
         if (factory is null || factory.Type != OrganizationType.Factory || factory.VerificationStatus != VerificationStatus.Verified)

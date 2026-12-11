@@ -23,6 +23,14 @@
 
                 <partial name="_ValidationSummary" />
 
+                @if (ViewBag.QuotaExceeded == true)
+                {
+                    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <span class="small fw-semibold">★ @L["Sub_LimitReachedAlert"]</span>
+                        <a asp-controller="Pricing" asp-action="Index" class="btn btn-sm btn-primary">@L["Sub_GoToPricing"]</a>
+                    </div>
+                }
+
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label">@L["Mat_NameLabel"] <span class="text-danger">*</span></label>
                     <input asp-for="Name" class="form-control" placeholder="@L["Mat_NamePlaceholder"]" />

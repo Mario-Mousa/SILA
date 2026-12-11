@@ -26,6 +26,9 @@ html[dir="rtl"] .page-heading h1,
 html[dir="rtl"] .sila-hero-title { letter-spacing: 0; }
 html[dir="rtl"] .rtl-mirror { display: inline-block; transform: scaleX(-1); }
 .lang-toggle-btn { font-weight: 700; min-width: 3.4rem; }
+.plan-badge { display: inline-flex; align-items: center; gap: .2rem; border-radius: 999px; padding: .2rem .6rem; font-size: .72rem; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+.plan-badge-pro { background: linear-gradient(135deg, #f5c451, #e09f24); color: #2b1d00; border: 1px solid #d49419; }
+.plan-badge-enterprise { background: linear-gradient(135deg, var(--sila-forest), #1e5a4e); color: #fff; border: 1px solid var(--sila-forest-dark); }
 a { color: var(--sila-forest); text-underline-offset: .18em; }
 a:hover { color: var(--sila-forest-dark); }
 

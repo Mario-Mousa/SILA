@@ -13,6 +13,15 @@ public sealed record PagedApiResponse<T>(
     int PageSize,
     int TotalPages);
 
+public sealed record SubscriptionPlanDto(
+    string Plan,
+    decimal MonthlyPriceEgp,
+    string Currency,
+    int? MaxActiveListings,
+    int? MaxOpenManufacturingRequests,
+    int SearchPriorityRank,
+    bool HasProBadge);
+
 public sealed record MaterialListingDto(
     int Id,
     string Name,
@@ -25,6 +34,7 @@ public sealed record MaterialListingDto(
     bool IsOutOfStock,
     int SupplierOrganizationId,
     string SupplierName,
+    string SupplierPlan,
     string? SupplierCity,
     DateTime CreatedAt);
 
@@ -37,4 +47,5 @@ public sealed record OrganizationSummaryDto(
     string? Address,
     string ContactPhone,
     string VerificationStatus,
+    string SubscriptionPlan,
     DateTime CreatedAt);

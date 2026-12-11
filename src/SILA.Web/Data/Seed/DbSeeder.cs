@@ -96,6 +96,26 @@ public static class DbSeeder
                 RoleSupplier, OrganizationType.Supplier, "Al-Ahram Fabrics & Textiles", "Shubra El-Kheima",
                 description: "Wholesale distributor specializing in raw denim, linen blends, poly-taffeta, and winter wool.");
 
+            // Seed demo Pro tier on 1 Supplier & 1 Factory so PRO badges & priority ranking show live;
+            // keep remaining accounts on Free for live quota & upgrade demonstrations.
+            var planUpdated = false;
+            if (supplierOrg1.SubscriptionPlan == SubscriptionPlan.Free && supplierOrg1.SubscriptionExpiresAt == null)
+            {
+                supplierOrg1.SubscriptionPlan = SubscriptionPlan.Pro;
+                supplierOrg1.SubscriptionExpiresAt = DateTime.UtcNow.AddYears(1);
+                planUpdated = true;
+            }
+            if (factoryOrg1.SubscriptionPlan == SubscriptionPlan.Free && factoryOrg1.SubscriptionExpiresAt == null)
+            {
+                factoryOrg1.SubscriptionPlan = SubscriptionPlan.Pro;
+                factoryOrg1.SubscriptionExpiresAt = DateTime.UtcNow.AddYears(1);
+                planUpdated = true;
+            }
+            if (planUpdated)
+            {
+                await context.SaveChangesAsync();
+            }
+
             // ────────────────────────────────────────────────────────────────
             // 4. Seed >= 50 Material Listings across various Egyptian fabric categories
             // ────────────────────────────────────────────────────────────────
