@@ -1,0 +1,56 @@
+services:
+  sila-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sila-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Sila@2026Strong!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sila_sql_data:/var/opt/mssql
+    networks:
+      - sila-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  sila-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sila-web
+    restart: unless-stopped
+    depends_on:
+      sila-db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      DISABLE_HTTPS_REDIRECTION: "true"
+      RUN_MIGRATIONS: "true"
+      SEED_DEMO_DATA: "true"
+      ConnectionStrings__DefaultConnection: "Server=sila-db,1433;Database=SilaDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Sila@2026Strong!};TrustServerCertificate=True;MultipleActiveResultSets=true;"
+    volumes:
+      - sila_uploads:/app/wwwroot/uploads
+    networks:
+      - sila-network
+
+volumes:
+  sila_sql_data:
+  sila_uploads:
+
+networks:
+  sila-network:
+    driver: bridge

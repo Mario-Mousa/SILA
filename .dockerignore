@@ -1,0 +1,24 @@
+# Git & IDE metadata
+.git/
+.github/
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+
+# Documentation, tests, and local scratch files
+docs/
+database/
+tests/
+README.md
+SILA_PROJECT_CONTEXT.md
+
+# Local uploads & logs
+src/SILA.Web/wwwroot/uploads/
+*.log

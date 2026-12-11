@@ -52,6 +52,29 @@ builder.Services.AddControllersWithViews()
             factory.Create(typeof(SILA.Web.Services.Localization.JsonAppLocalizer));
     });
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+    {
+        Title = "SILA Supply Chain API",
+        Version = "v1",
+        Description = "REST API endpoints for SILA — Egypt's B2B Fashion Supply Chain Platform."
+    });
+    options.DocInclusionPredicate((_, apiDesc) =>
+        apiDesc.RelativePath?.StartsWith("api/", StringComparison.OrdinalIgnoreCase) == true);
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("SilaApiCors", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 // 2. Database Connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Server=(localdb)\\mssqllocaldb;Database=SilaDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
@@ -99,47 +122,75 @@ builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 var app = builder.Build();
 
-// Apply migrations automatically for local development databases, even when the
-// IDE starts the app as Production. Never auto-migrate a remote production DB.
 var usesLocalDb = connectionString.Contains("(localdb)", StringComparison.OrdinalIgnoreCase);
-if (app.Environment.IsDevelopment() || usesLocalDb)
+var runMigrations = app.Environment.IsDevelopment()
+    || usesLocalDb
+    || string.Equals(builder.Configuration["RUN_MIGRATIONS"], "true", StringComparison.OrdinalIgnoreCase);
+var seedDemoData = app.Environment.IsDevelopment()
+    || usesLocalDb
+    || string.Equals(builder.Configuration["SEED_DEMO_DATA"], "true", StringComparison.OrdinalIgnoreCase);
+
+if (runMigrations)
 {
-    await using (var scope = app.Services.CreateAsyncScope())
+    await using var scope = app.Services.CreateAsyncScope();
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseMigrations");
+
+    const int maxAttempts = 10;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseMigrations");
         try
         {
             await context.Database.MigrateAsync();
+            break;
+        }
+        catch (Exception ex) when (attempt < maxAttempts)
+        {
+            logger.LogWarning(ex, "Database not ready yet (attempt {Attempt}/{MaxAttempts}). Retrying in 3s...", attempt, maxAttempts);
+            await Task.Delay(TimeSpan.FromSeconds(3));
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Could not apply database migrations to the local database. Database-backed pages may be unavailable.");
+            logger.LogError(ex, "Could not apply database migrations. Database-backed pages may be unavailable.");
         }
     }
 }
 
-// 6. Automatic Role and Admin Seeding in Development
-if (app.Environment.IsDevelopment())
+if (seedDemoData)
 {
-    await DbSeeder.SeedAsync(app.Services);
+    var seedLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseSeeding");
+    try
+    {
+        await DbSeeder.SeedAsync(app.Services);
+        await DemoCatalogSeeder.SeedAsync(app.Services);
+    }
+    catch (Exception ex)
+    {
+        seedLogger.LogError(ex, "Database seeding encountered an error.");
+    }
 }
 
-if (app.Environment.IsDevelopment() || usesLocalDb)
-{
-    await DemoCatalogSeeder.SeedAsync(app.Services);
-}
-
-// 7. Configure the HTTP request pipeline
+// Configure HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "SILA API v1");
+    options.RoutePrefix = "swagger";
+});
+
 var httpsPortConfigured = app.Configuration["ASPNETCORE_HTTPS_PORT"]
     ?? app.Configuration["HTTPS_PORT"];
-if (!usesLocalDb || !string.IsNullOrWhiteSpace(httpsPortConfigured))
+var disableHttpsRedirect = string.Equals(
+    builder.Configuration["DISABLE_HTTPS_REDIRECTION"],
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (!disableHttpsRedirect && (!usesLocalDb || !string.IsNullOrWhiteSpace(httpsPortConfigured)))
 {
     app.UseHttpsRedirection();
 }
@@ -162,6 +213,7 @@ app.UseRequestLocalization(localizationOptions);
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseCors("SilaApiCors");
 
 app.UseAuthentication();
 app.UseAuthorization();
