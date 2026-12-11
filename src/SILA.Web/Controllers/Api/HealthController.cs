@@ -13,11 +13,16 @@ public sealed class HealthController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _environment;
+    private readonly ILogger<HealthController> _logger;
 
-    public HealthController(ApplicationDbContext context, IWebHostEnvironment environment)
+    public HealthController(
+        ApplicationDbContext context,
+        IWebHostEnvironment environment,
+        ILogger<HealthController> logger)
     {
         _context = context;
         _environment = environment;
+        _logger = logger;
     }
 
     /// <summary>
@@ -33,8 +38,9 @@ public sealed class HealthController : ControllerBase
         {
             canConnect = await _context.Database.CanConnectAsync();
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogWarning(ex, "Health check could not reach the database.");
             canConnect = false;
         }
 

@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.1 | Owner: P4 (QA Lead) | Status: DONE
-// What exists: Isolated test database factory for integration and concurrency testing on LocalDB
-// What is left: // TODO(T4.4): Include QA test suite in final project documentation
-// Depends on:  ApplicationDbContext, SQL Server LocalDB
-// Used by:     All integration and concurrency tests in SILA.Tests
-// How to test: dotnet test
-// Notes:       Creates unique database per test run with EnsureCreated, cleans up with EnsureDeleted
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Web.Data;
 

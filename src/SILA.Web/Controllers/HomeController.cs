@@ -20,7 +20,6 @@ public class HomeController : Controller
 
     /// <summary>
     /// SILA Public Landing Page.
-    /// Wireframe: Eyebrow, Hero, "Browse Suppliers" and "Browse Factories" CTA, and 3-step supply chain features.
     /// </summary>
     [HttpGet]
     public IActionResult Index()
@@ -29,8 +28,7 @@ public class HomeController : Controller
     }
 
     /// <summary>
-    /// Role-choice entry screen.
-    /// Wireframe: "Sign in to SILA / Choose your organization type" or "Join SILA".
+    /// Role-choice entry screen for selecting an organization type before sign-in or registration.
     /// </summary>
     [HttpGet]
     public IActionResult RoleChoice(string? actionType = "Register", OrganizationType? role = null)

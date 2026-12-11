@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.1 | Owner: P4 (QA Lead) | Status: DONE
-// What exists: Business Rule Validation Tests (BR-01, BR-02, BR-04, BR-05, BR-06, BR-11, Part 4.4)
-// What is left: // TODO(T4.4): Include QA test suite in final project documentation
-// Depends on:  MaterialOrderService, ManufacturingRequestService, ApplicationDbContext
-// Used by:     SILA QA automated verification suite
-// How to test: dotnet test --filter FullyQualifiedName~BusinessRuleValidationTests
-// Notes:       Enforces single-supplier partitioning, snapshot immutability, hard-delete prevention, and strict state machines
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Tests.Common;
 using SILA.Web.Data;

@@ -99,7 +99,7 @@ public class AdminController : Controller
         var org = await _organizationService.GetByIdAsync(id);
         if (org == null)
         {
-            return NotFound("Organization not found.");
+            return NotFound(_L["Msg_OrgNotFound"]);
         }
 
         var documents = await _verificationService.GetDocumentsByOrganizationIdAsync(id);
@@ -127,7 +127,7 @@ public class AdminController : Controller
     {
         if (model.OrganizationId <= 0)
         {
-            return BadRequest("Invalid organization ID.");
+            return BadRequest(_L["Msg_InvalidOrgId"]);
         }
 
         var org = await _organizationService.GetByIdAsync(model.OrganizationId);

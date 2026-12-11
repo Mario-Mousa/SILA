@@ -63,7 +63,7 @@ public class ProfileController : Controller
                 return RedirectToAction("Index", "Admin");
             }
 
-            return NotFound("Organization profile not found.");
+            return NotFound(_L["Msg_OrgNotFound"]);
         }
 
         var documents = await _verificationService.GetDocumentsByOrganizationIdAsync(org.Id);
@@ -109,7 +109,7 @@ public class ProfileController : Controller
         var org = await _organizationService.GetByUserIdAsync(user.Id);
         if (org == null)
         {
-            return NotFound("Organization not found.");
+            return NotFound(_L["Msg_OrgNotFound"]);
         }
 
         var model = new EditProfileViewModel

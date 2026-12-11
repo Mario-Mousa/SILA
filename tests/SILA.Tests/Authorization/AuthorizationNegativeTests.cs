@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.1 | Owner: P4 (QA Lead) | Status: DONE
-// What exists: Record-Level Authorization Negative Tests (TC-AUTHZ-01 to TC-AUTHZ-10 - BR-07)
-// What is left: // TODO(T4.4): Include QA test suite in final project documentation
-// Depends on:  IOwnershipService, OrdersController, ManufacturingRequestsController, ApplicationDbContext
-// Used by:     SILA QA automated verification for zero data leakage (BR-07)
-// How to test: dotnet test --filter FullyQualifiedName~AuthorizationNegativeTests
-// Notes:       Tests both domain service level (IOwnershipService) and HTTP controller level (ForbidResult / 403)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

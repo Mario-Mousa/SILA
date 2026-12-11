@@ -1,14 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.1 | Owner: P4 (QA Lead) | Status: DONE
-// What exists: Concurrency verification test suite (TC-CONC-01 - BR-01 & BR-03)
-// What is left: // TODO(T4.4): Include QA test suite in final project documentation
-// Depends on:  MaterialOrderService, ApplicationDbContext, LocalDB
-// Used by:     SILA QA automated test verification
-// How to test: dotnet test --filter FullyQualifiedName~ConcurrencyVerificationTests
-// Notes:       Simulates two simultaneous orders of 15 units against 20 available (TC-CONC-01).
-//              Verifies exactly one transaction commits, remaining stock = 5, and stock never drops below 0.
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Tests.Common;
 using SILA.Web.Data;

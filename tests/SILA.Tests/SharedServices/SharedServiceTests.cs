@@ -1,13 +1,3 @@
-// ═══════════ HANDOFF ═══════════════════════════════════
-// Task:        T4.1 | Owner: P4 (QA Lead) | Status: DONE
-// What exists: Shared infrastructure service test suite (TC-SHARED-01 to TC-SHARED-05)
-// What is left: // TODO(T4.4): Include QA test suite in final project documentation
-// Depends on:  NotificationService, StatusHistoryService, ApplicationDbContext
-// Used by:     SILA QA automated verification suite
-// How to test: dotnet test --filter FullyQualifiedName~SharedServiceTests
-// Notes:       Verifies append-only audit trail (BR-08) and in-app notifications (BR-10)
-// ═══════════════════════════════════════════════════════
-
 using Microsoft.EntityFrameworkCore;
 using SILA.Tests.Common;
 using SILA.Web.Data;
